@@ -71,3 +71,9 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs old-maid --sync --queue
 ## 已知限制與下一步
 - 線上 P2P 依賴 PeerJS Cloud 免費信令伺服器建立 WebRTC DataChannel；斷網環境請使用離線 HTML 單機／同機傳玩模式。
 - 下一步：冷卻期解除後由總控窗口執行上方一鍵補發布指令，並於後續實機驗收後評估轉正（移除若有的試作標記）。
+
+## 補推與公開上架紀錄（2026-12-26）
+- **GitHub 儲存庫**：[peterkuo/old-maid](https://github.com/peterkuo/old-maid)（public，`main`）
+- **正式網址 / Pages**：[https://peterkuo.github.io/old-maid/](https://peterkuo.github.io/old-maid/)（`main` / `/` 已啟用）
+- **交付版本**：`v001`（程式提交 `059720f9e0e1ff851cbdc858b030f9e26fa16f1b`，純交接紀錄不升版）
+- **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。

@@ -49,8 +49,20 @@
         safeState.handCounts = safeState.hands.map(h => (Array.isArray(h) ? h.length : 0));
         safeState.hands = safeState.hands.map(h => (Array.isArray(h) ? h.map(() => -1) : []));
       }
-      if (safeState.phase !== 'finished' && safeState.rules?.deckMode === 'mystery51') {
-        safeState.removedCard = null;
+      if (safeState.phase !== 'finished') {
+        if (safeState.rules?.deckMode === 'mystery51') {
+          safeState.removedCard = null;
+        }
+        if (Array.isArray(safeState.openingHands)) {
+          safeState.openingHands = safeState.openingHands.map(h => (Array.isArray(h) ? h.map(() => -1) : []));
+        }
+        safeState.seed = 0;
+        safeState.rngState = 0;
+        if (Array.isArray(safeState.moveLog)) {
+          safeState.moveLog = safeState.moveLog.map(m => (
+            m && m.type === 'draw' && !m.paired ? Object.assign({}, m, { card: -1 }) : m
+          ));
+        }
       }
       delete safeState.viewerKnownSlots;
       delete safeState.knownMemory;

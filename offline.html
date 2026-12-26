@@ -140,7 +140,8 @@ button, select, input, textarea { font: inherit; color: inherit; }
   flex-shrink: 0;
 }
 .ctrl-select {
-  height: 36px;
+  min-height: 44px;
+  height: 44px;
   border: 1px solid var(--line);
   border-radius: 8px;
   background: var(--surface);
@@ -154,9 +155,10 @@ button, select, input, textarea { font: inherit; color: inherit; }
 .lang-select { min-width: 114px; white-space: nowrap; }
 
 .icon-btn {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  min-height: 44px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -169,6 +171,7 @@ button, select, input, textarea { font: inherit; color: inherit; }
   padding: 0;
 }
 .icon-btn:hover { background: var(--surface-2); }
+.mobile-only-btn { display: none; }
 
 /* Desktop Dual-Pane Single-Page Workspace */
 .workspace {
@@ -541,9 +544,14 @@ html[data-felt="linen"] .self-status-tag { color: #38574a; }
   white-space: nowrap;
   min-width: 0;
 }
-.table-felt .act-btn { background: rgba(251, 249, 244, 0.92); color: #2c2a26; }
-.act-btn.primary { background: #e9f2ec; color: #1f3b2f; border-color: #9bbca9; }
-.table-felt .act-btn.primary { background: #f4f1e8; color: #213c32; border-color: #fff; }
+.table-felt .act-btn { background: rgba(251, 249, 244, 0.9); color: #2c2a26; border-color: rgba(44, 42, 38, 0.22); }
+.act-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.table-felt .act-btn.primary { background: #e8be63; color: #1f1a10; border-color: #f7da92; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22); }
+html[data-felt="linen"] .table-felt .act-btn.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.table-felt .act-btn.primary.shuffle-nudge {
+  box-shadow: 0 0 0 3px rgba(246, 211, 118, 0.72), 0 4px 12px rgba(0, 0, 0, 0.28);
+  transform: translateY(-1px);
+}
 .act-btn.subtle { opacity: 0.88; }
 .act-btn:disabled { opacity: 0.42; cursor: not-allowed; }
 .act-btn.large { min-height: 52px; padding: 0 24px; font-size: 1rem; }
@@ -590,11 +598,15 @@ html[data-felt="linen"] .self-status-tag { color: #38574a; }
 }
 .tool-btn:hover:not(:disabled) { background: var(--surface-2); }
 .tool-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-.eval-btn[aria-pressed="true"],
-.mq-btn[aria-pressed="true"] {
+.eval-btn[aria-pressed="true"] {
   background: var(--accent);
   color: var(--accent-ink);
   border-color: var(--accent);
+}
+.table-felt .eval-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: var(--accent-ink);
+  border-color: #9bd1af;
 }
 
 .side-card {
@@ -776,6 +788,32 @@ html[data-felt="linen"] .self-status-tag { color: #38574a; }
   font-weight: 700;
 }
 
+.replay-bar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 5px 6px;
+  margin-bottom: 6px;
+  border-radius: 8px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  flex-shrink: 0;
+}
+.replay-bar .mini-btn {
+  min-height: 36px;
+  min-width: 36px;
+  padding: 0 8px;
+  font-weight: 800;
+}
+.replay-step-tag {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  min-width: 58px;
+  text-align: center;
+}
 .move-log {
   margin: 0;
   padding-left: 22px;
@@ -785,7 +823,18 @@ html[data-felt="linen"] .self-status-tag { color: #38574a; }
   font-size: 0.78rem;
   font-variant-numeric: tabular-nums;
 }
-.move-log li { padding: 3px 0; border-bottom: 1px dotted var(--line); }
+.move-log li {
+  padding: 4px 4px;
+  border-bottom: 1px dotted var(--line);
+  cursor: pointer;
+  border-radius: 5px;
+}
+.move-log li:hover { background: var(--surface-2); }
+.move-log li.active-step {
+  background: #e2efe7;
+  color: #1c3d2d;
+  font-weight: 700;
+}
 
 /* Eval Panel */
 .status-pill {
@@ -931,7 +980,7 @@ html[data-felt="linen"] .self-status-tag { color: #38574a; }
 .form-section h3 { margin: 0 0 6px; font-size: 0.9rem; color: var(--accent); }
 .seg-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
 .seg-btn {
-  min-height: 36px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
@@ -1050,26 +1099,10 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
   .workspace[data-tab="eval"] .panel-eval { display: flex !important; }
 
   .mobile-tabs { display: grid; }
-  .mobile-quick-bar {
-    display: grid;
-    grid-template-columns: minmax(0, 0.72fr) minmax(0, 0.72fr) minmax(0, 1.15fr) minmax(0, 1fr) minmax(0, 1.1fr);
-    gap: 4px;
-  }
-  .mq-btn {
-    min-height: 36px;
-    padding: 0 4px;
-    border: 1px solid var(--felt-border);
-    border-radius: 8px;
-    background: var(--felt-chip);
-    color: var(--felt-ink);
-    font-size: 0.74rem;
-    font-weight: 700;
-    cursor: pointer;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .mq-btn:disabled { opacity: 0.42; }
+  .mobile-only-btn { display: inline-flex; align-items: center; justify-content: center; }
+  .top-controls { gap: 4px; }
+  .top-controls .icon-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+  .hand-actions .act-btn { min-height: 44px; }
 
   .table-felt { padding: 6px 6px 8px; border-radius: 10px; gap: 4px; }
   .opponents-row { gap: 4px; }
@@ -1114,11 +1147,13 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Old Maid Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
         <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        <button id="mNewBtn" type="button" class="icon-btn mobile-only-btn" aria-label="New Round" title="New Round">↺</button>
+        <button id="mModeBtn" type="button" class="icon-btn mobile-only-btn" aria-label="Mode &amp; Rules" aria-haspopup="dialog" title="Mode">☰</button>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -1199,15 +1234,6 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
             <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
           </div>
 
-          <!-- Mobile Quick Toolbar (always reachable without switching tabs) -->
-          <div class="mobile-quick-bar" aria-label="Quick controls">
-            <button id="mUndoBtn" type="button" class="mq-btn" data-text="undoShort">↶</button>
-            <button id="mRedoBtn" type="button" class="mq-btn" data-text="redoShort">↷</button>
-            <button id="mEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-            <button id="mNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
-            <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
-          </div>
-
           <!-- Bottom Self Seat Info + Hand Area -->
           <div class="self-zone">
             <div id="seat0" class="self-meta">
@@ -1222,12 +1248,12 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
 
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <!-- Action Row -->
+            <!-- Single Unified Action Row (>=44px tap targets) -->
             <div class="hand-actions">
               <button id="shuffleBtn" type="button" class="act-btn primary" data-text="shuffleHand">Shuffle Hand</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortRank">Sort</button>
-              <button id="discardInfoBtn" type="button" class="act-btn subtle" data-text="pairsBtn">Pairs</button>
+              <button id="mUndoBtn" type="button" class="act-btn mobile-only-btn" data-text="undoShort" aria-label="Undo">↶</button>
+              <button id="mEvalBtn" type="button" class="act-btn eval-btn mobile-only-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
             </div>
           </div>
 
@@ -1317,6 +1343,13 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
               <button id="puzzleBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
             </div>
           </div>
+          <div id="replayBar" class="replay-bar" hidden aria-label="Replay controls">
+            <button id="replayFirstBtn" type="button" class="mini-btn" aria-label="First step">|&lt;</button>
+            <button id="replayPrevBtn" type="button" class="mini-btn" aria-label="Previous step">&lt;</button>
+            <span id="replayStepTag" class="replay-step-tag" dir="ltr">0 / 0</span>
+            <button id="replayNextBtn" type="button" class="mini-btn" aria-label="Next step">&gt;</button>
+            <button id="replayLastBtn" type="button" class="mini-btn" aria-label="Last step">&gt;|</button>
+          </div>
           <ol id="moveLog" class="move-log" aria-live="off"></ol>
         </section>
 
@@ -1358,6 +1391,16 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
     <div class="modal-actions">
       <button id="undoAcceptBtn" type="button" class="act-btn primary" data-text="accept">Accept</button>
       <button id="undoDeclineBtn" type="button" class="act-btn" data-text="decline">Decline</button>
+    </div>
+  </dialog>
+
+  <!-- Confirm New Round Modal (prevents accidental mid-game reset) -->
+  <dialog id="confirmNewDialog" class="modal-dialog" aria-labelledby="confirmNewTitle">
+    <h2 id="confirmNewTitle" data-text="confirmNewTitle">Start a new round?</h2>
+    <p id="confirmNewDesc" data-text="confirmNewDesc">The current round is still in progress.</p>
+    <div class="modal-actions">
+      <button id="confirmNewOkBtn" type="button" class="act-btn primary" data-text="confirmNewOk">New Round</button>
+      <button type="button" class="act-btn" data-close="confirmNewDialog" data-text="cancel">Cancel</button>
     </div>
   </dialog>
 
@@ -1444,21 +1487,6 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
             </select>
           </label>
           <label class="switch-row"><input id="rAllowShuffle" type="checkbox" checked><span data-text="ruleAllowShuffle">Allow hand shuffle counter-play</span></label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
       </div>
     </div>
@@ -1572,7 +1600,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.</pre></details>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=old-maid&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=old-maid&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>
@@ -1593,7 +1621,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v001';
+const RELEASE = 'v002';
 </script>
 <script>
 'use strict';
@@ -1664,7 +1692,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Enable “◎ Eval” to see estimated joker risk per card, pairing odds, and shuffle advice.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -1745,15 +1773,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Hands stay isolated per player with encrypted dealing and post-round fairness verification. AI seats run on the host device.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Online room (room code)",
+    "transportLocal": "Same-browser tabs",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -1796,7 +1824,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Apply & Start",
     "cancel": "Cancel",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Copy or download the game record, or paste a saved record below to restore it.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -1853,7 +1881,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Start a new round?",
+    "confirmNewDesc": "The current round is still in progress.",
+    "confirmNewOk": "New Round",
+    "reqNewRoundSent": "Requested a new round from the host.",
+    "p2pNoMidExport": "Full game record is available after the round ends."
   },
   "zh-TW": {
     "name": "繁體中文",
@@ -1920,7 +1953,7 @@ const messages = {
     "evalOff": "關閉",
     "evalOn": "開啟",
     "evalLocked": "對局禁用",
-    "evalPrompt": "開啟「◎ 評估」查看目標各張牌位的貝氏鬼牌風險、配對機率與洗牌建議。",
+    "evalPrompt": "開啟「◎ 評估」即可查看每張牌的電腦推算風險 %、配對機率與洗牌建議。",
     "evalEscapeEst": "脫身估計（對 Lv.{n}）",
     "evalShuffleAdvice": "建議：先按「洗亂手牌」抹除對手位置記憶。",
     "evalHoldingJoker": "注意：你手上持有鬼牌／落單候選牌！",
@@ -2001,14 +2034,14 @@ const messages = {
     "assistOff": "關閉",
     "assistAll": "全員",
     "assistSeat0": "僅座位 1",
-    "p2pCryptoNote": "零信任 Mental Poker（SRA）加密發牌，盲抽時僅轉移該槽位單張金鑰，局後全場公開驗牌。AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "各端手牌嚴格隔離並採用防作弊加密發牌，局後於各端獨立驗牌。電腦座位由房主裝置託管。",
     "hostAiTag": "房主代算 AI",
     "cryptoTag": "SRA 加密",
     "createRoom": "建立房間",
     "joinRoom": "加入",
     "spectate": "觀戰",
     "transportLabel": "連線方式",
-    "transportWebrtc": "WebRTC（PeerJS Cloud）",
+    "transportWebrtc": "網路對戰（房號連線）",
     "transportLocal": "同瀏覽器多分頁",
     "roomCodeLabel": "房號 {code} · 玩家 {p}/{t} · 觀戰 {s}/8",
     "roomWaiting": "等待加入… 請分享房號 {code}。",
@@ -2052,7 +2085,7 @@ const messages = {
     "fourColor": "四色花色（色盲友善）",
     "applyStart": "套用並開局",
     "cancel": "取消",
-    "ioHint": "複製或下載目前牌譜，或在下方手動貼上 OLDMAID-RECORD v1 文字直接還原復盤。",
+    "ioHint": "可複製或下載本局對局紀錄檔，或在下方貼上已保存的紀錄直接還原復盤。",
     "copy": "複製",
     "downloadTxt": "下載 .txt",
     "loadRecord": "還原貼上牌譜",
@@ -2109,7 +2142,12 @@ const messages = {
     "helpLeisure": "純休閒零賭博：本遊戲純屬虛擬計分免費娛樂，無真錢或儲值功能；可下載單檔 HTML 100% 離線遊玩。",
     "fatalTitle": "發生未預期的錯誤",
     "resetAndReload": "重設並重新載入",
-    "reloadOnly": "重新載入"
+    "reloadOnly": "重新載入",
+    "confirmNewTitle": "確定開新局？",
+    "confirmNewDesc": "目前牌局仍在進行中，開新局將重置本局進度。",
+    "confirmNewOk": "開新局",
+    "reqNewRoundSent": "已向房主請求開啟新一局。",
+    "p2pNoMidExport": "對局進行中不匯出暗牌紀錄，局後可完整匯出復盤。"
   },
   "zh-CN": {
     "name": "简体中文",
@@ -2176,7 +2214,7 @@ const messages = {
     "evalOff": "关闭",
     "evalOn": "开启",
     "evalLocked": "对局禁用",
-    "evalPrompt": "开启“◎ 评估”查看目标各张牌位的贝叶斯鬼牌风险、配对概率与洗牌建议。",
+    "evalPrompt": "开启“◎ 评估”即可查看每张牌的电脑推算风险 %、配对几率与洗牌建议。",
     "evalEscapeEst": "脱身估计（对 Lv.{n}）",
     "evalShuffleAdvice": "建议：先点击“洗乱手牌”抹除对手位置记忆。",
     "evalHoldingJoker": "注意：你手上持有鬼牌／落单候选牌！",
@@ -2257,14 +2295,14 @@ const messages = {
     "assistOff": "关闭",
     "assistAll": "全员",
     "assistSeat0": "仅座位 1",
-    "p2pCryptoNote": "零信任 Mental Poker（SRA）加密发牌，盲抽仅转移该槽位单张密钥，局后全场公开验牌。AI 座位由房主端透明代算。",
+    "p2pCryptoNote": "各端手牌严格隔离并采用防作弊加密发牌，局后由各端独立验牌。电脑座位由房主设备托管。",
     "hostAiTag": "房主代算 AI",
     "cryptoTag": "SRA 加密",
     "createRoom": "创建房间",
     "joinRoom": "加入",
     "spectate": "观战",
     "transportLabel": "连接方式",
-    "transportWebrtc": "WebRTC（PeerJS Cloud）",
+    "transportWebrtc": "网络对战（房号连线）",
     "transportLocal": "同浏览器多标签页",
     "roomCodeLabel": "房号 {code} · 玩家 {p}/{t} · 观战 {s}/8",
     "roomWaiting": "等待加入… 请分享房号 {code}。",
@@ -2308,7 +2346,7 @@ const messages = {
     "fourColor": "四色花色（色盲友好）",
     "applyStart": "应用并开局",
     "cancel": "取消",
-    "ioHint": "复制或下载当前牌谱，或在下方手动粘贴 OLDMAID-RECORD v1 文本直接还原复盘。",
+    "ioHint": "可复制或下载本局对局记录，或在下方粘贴已保存的记录直接还原复盘。",
     "copy": "复制",
     "downloadTxt": "下载 .txt",
     "loadRecord": "还原粘贴牌谱",
@@ -2365,7 +2403,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "发生未预期的错误",
     "resetAndReload": "重置并刷新",
-    "reloadOnly": "刷新"
+    "reloadOnly": "刷新",
+    "confirmNewTitle": "确定开始新局？",
+    "confirmNewDesc": "当前牌局仍在进行中，开新局将重置本局进度。",
+    "confirmNewOk": "开始新局",
+    "reqNewRoundSent": "已向房主请求开始新一局。",
+    "p2pNoMidExport": "对局进行中不导出暗牌记录，局后可完整导出复盘。"
   },
   "ja": {
     "name": "日本語",
@@ -2432,7 +2475,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "「◎ 評価」を有効にすると、各カードのババ確率・ペア率・シャッフル提案が表示されます。",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -2513,15 +2556,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "各プレイヤーの手札は隔離され、暗号化配牌と終局後の検証に対応します。AI席はホスト端末で動作します。",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "オンライン対戦（ルーム番号）",
+    "transportLocal": "同一ブラウザの別タブ",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -2564,7 +2607,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "適用して開始",
     "cancel": "キャンセル",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "現在の対局記録をコピーまたは保存するか、保存済みの記録を下に貼り付けて復元できます。",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -2621,7 +2664,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "新しい局を始めますか？",
+    "confirmNewDesc": "現在の局はまだ進行中です。",
+    "confirmNewOk": "新しい局",
+    "reqNewRoundSent": "ホストに次の局をリクエストしました。",
+    "p2pNoMidExport": "対局中は完全な棋譜を出力できません。終局後に利用できます。"
   },
   "ko": {
     "name": "한국어",
@@ -2688,7 +2736,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "“◎ 평가”를 켜면 카드별 조커 위험 %, 짝 확률 및 셔플 조언을 확인할 수 있습니다.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -2769,15 +2817,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "플레이어별 패가 격리되며 암호화 배분과 종료 후 공정성 검증을 지원합니다. AI 좌석은 방장 기기에서 실행됩니다.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "온라인 방 (방 코드)",
+    "transportLocal": "같은 브라우저 탭",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -2820,7 +2868,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "적용 및 시작",
     "cancel": "취소",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "현재 대국 기록을 복사·다운로드하거나 저장된 기록을 아래에 붙여넣어 복원하세요.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -2877,7 +2925,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "새 라운드를 시작할까요?",
+    "confirmNewDesc": "현재 라운드가 아직 진행 중입니다.",
+    "confirmNewOk": "새 라운드",
+    "reqNewRoundSent": "방장에게 새 라운드를 요청했습니다.",
+    "p2pNoMidExport": "대국 중에는 전체 기록을 내보낼 수 없습니다. 종료 후 이용해 주세요."
   },
   "es": {
     "name": "Español",
@@ -2944,7 +2997,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Activa “◎ Eval” para ver el riesgo estimado de comodín por carta, probabilidad de pareja y consejo de barajado.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -3025,15 +3078,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Cada mano permanece aislada con reparto cifrado y verificación al final. Los asientos IA corren en el dispositivo del anfitrión.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Sala en línea (código)",
+    "transportLocal": "Pestañas del mismo navegador",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -3076,7 +3129,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Aplicar e iniciar",
     "cancel": "Cancelar",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Copia o descarga el registro de la partida, o pega abajo uno guardado para restaurarlo.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -3133,7 +3186,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "¿Iniciar nueva ronda?",
+    "confirmNewDesc": "La ronda actual todavía está en curso.",
+    "confirmNewOk": "Nueva ronda",
+    "reqNewRoundSent": "Se solicitó una nueva ronda al anfitrión.",
+    "p2pNoMidExport": "El registro completo está disponible al terminar la ronda."
   },
   "pt": {
     "name": "Português",
@@ -3200,7 +3258,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Ative “◎ Eval” para ver o risco estimado de coringa por carta, chance de par e dica de embaralhar.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -3281,15 +3339,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "As mãos ficam isoladas por jogador com distribuição criptografada e verificação no fim. A IA roda no dispositivo do anfitrião.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Sala online (código)",
+    "transportLocal": "Abas do mesmo navegador",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -3332,7 +3390,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Aplicar e iniciar",
     "cancel": "Cancelar",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Copie ou baixe o registro da partida, ou cole abaixo um registro salvo para restaurar.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -3389,7 +3447,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Iniciar nova rodada?",
+    "confirmNewDesc": "A rodada atual ainda está em andamento.",
+    "confirmNewOk": "Nova rodada",
+    "reqNewRoundSent": "Nova rodada solicitada ao anfitrião.",
+    "p2pNoMidExport": "O registro completo fica disponível após o fim da rodada."
   },
   "fr": {
     "name": "Français",
@@ -3456,7 +3519,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Activez « ◎ Éval » pour voir le risque estimé de joker par carte, les chances de paire et le conseil de mélange.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -3537,15 +3600,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Les mains restent isolées par joueur avec distribution chiffrée et vérification en fin de manche. Les IA tournent chez l’hôte.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Salon en ligne (code)",
+    "transportLocal": "Onglets du même navigateur",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -3588,7 +3651,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Appliquer et jouer",
     "cancel": "Annuler",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Copiez ou téléchargez l’historique de partie, ou collez un historique sauvegardé ci-dessous pour le restaurer.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -3645,7 +3708,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Nouvelle manche ?",
+    "confirmNewDesc": "La manche en cours n’est pas encore terminée.",
+    "confirmNewOk": "Nouvelle manche",
+    "reqNewRoundSent": "Nouvelle manche demandée à l’hôte.",
+    "p2pNoMidExport": "L’historique complet est disponible après la fin de la manche."
   },
   "de": {
     "name": "Deutsch",
@@ -3712,7 +3780,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Aktiviere „◎ Bew.“, um geschätztes Risiko je Karte, Paar-Chance und Misch-Tipp zu sehen.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -3793,15 +3861,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Kartenhände bleiben isoliert mit verschlüsselter Ausgabe und Prüfung am Rundenende. KI-Plätze laufen beim Gastgeber.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Online-Raum (Raumcode)",
+    "transportLocal": "Tabs im selben Browser",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -3844,7 +3912,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Übernehmen & starten",
     "cancel": "Abbrechen",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Kopiere oder lade das Spielprotokoll herunter oder füge unten ein gespeichertes Protokoll ein.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -3901,7 +3969,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Neue Runde starten?",
+    "confirmNewDesc": "Die aktuelle Runde läuft noch.",
+    "confirmNewOk": "Neue Runde",
+    "reqNewRoundSent": "Neue Runde beim Gastgeber angefragt.",
+    "p2pNoMidExport": "Das vollständige Protokoll ist erst nach Rundenende verfügbar."
   },
   "it": {
     "name": "Italiano",
@@ -3968,7 +4041,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Attiva “◎ Eval” per vedere il rischio stimato per carta, probabilità di coppia e consiglio di mescolata.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -4049,15 +4122,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Le mani restano isolate con distribuzione cifrata e verifica finale. I posti IA girano sul dispositivo dell’host.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Stanza online (codice)",
+    "transportLocal": "Schede dello stesso browser",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -4100,7 +4173,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Applica e inizia",
     "cancel": "Annulla",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Copia o scarica il registro della partita, oppure incolla qui sotto un registro salvato per ripristinarlo.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -4157,7 +4230,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Iniziare un nuovo turno?",
+    "confirmNewDesc": "La partita attuale è ancora in corso.",
+    "confirmNewOk": "Nuovo turno",
+    "reqNewRoundSent": "Richiesta nuova partita inviata all’host.",
+    "p2pNoMidExport": "Il registro completo è disponibile solo a fine partita."
   },
   "ru": {
     "name": "Русский",
@@ -4224,7 +4302,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Включите «◎ Оценка», чтобы видеть риск джокера по картам, шанс пары и совет по тасовке.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -4305,15 +4383,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Карты игроков изолированы, раздача защищена шифрованием с проверкой после раунда. ИИ работает на устройстве хоста.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Онлайн-комната (код)",
+    "transportLocal": "Вкладки одного браузера",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -4356,7 +4434,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Применить и начать",
     "cancel": "Отмена",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Скопируйте или скачайте запись партии, либо вставьте сохранённую запись ниже для восстановления.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -4413,7 +4491,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Начать новый раунд?",
+    "confirmNewDesc": "Текущий раунд ещё не завершён.",
+    "confirmNewOk": "Новый раунд",
+    "reqNewRoundSent": "Запрос на новый раунд отправлен хосту.",
+    "p2pNoMidExport": "Полная запись партии доступна после окончания раунда."
   },
   "tr": {
     "name": "Türkçe",
@@ -4480,7 +4563,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Kart başına joker riskini, çift olasılığını ve karıştırma önerisini görmek için “◎ Değer.” açın.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -4561,15 +4644,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Eller oyuncu bazında gizli tutulur; şifreli dağıtım ve tur sonu doğrulaması yapılır. Yapay zekâ ev sahibinde çalışır.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Çevrimiçi oda (oda kodu)",
+    "transportLocal": "Aynı tarayıcı sekmeleri",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -4612,7 +4695,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Uygula ve Başla",
     "cancel": "İptal",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Oyun kaydını kopyalayın veya indirin ya da geri yüklemek için kayıtlı metni aşağıya yapıştırın.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -4669,7 +4752,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Yeni tur başlatılsın mı?",
+    "confirmNewDesc": "Mevcut tur hâlâ devam ediyor.",
+    "confirmNewOk": "Yeni Tur",
+    "reqNewRoundSent": "Ev sahibinden yeni tur istendi.",
+    "p2pNoMidExport": "Tam oyun kaydı tur bittikten sonra dışa aktarılabilir."
   },
   "ar": {
     "name": "العربية",
@@ -4736,7 +4824,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "فعّل «◎ تقييم» لعرض نسبة الخطر المقدّرة لكل ورقة وفرصة التطابق ونصيحة الخلط.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -4817,15 +4905,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "تبقى أوراق كل لاعب معزولة مع توزيع مشفر وتحقق بعد الجولة. تعمل مقاعد الذكاء الاصطناعي على جهاز المضيف.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "غرفة عبر الإنترنت (رمز الغرفة)",
+    "transportLocal": "علامات تبويب نفس المتصفح",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -4868,7 +4956,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "تطبيق وبدء",
     "cancel": "إلغاء",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "انسخ سجل الجولة أو نزّله، أو الصق سجلاً محفوظاً أدناه للاستعادة.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -4925,7 +5013,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "بدء جولة جديدة؟",
+    "confirmNewDesc": "الجولة الحالية لا تزال قيد اللعب.",
+    "confirmNewOk": "جولة جديدة",
+    "reqNewRoundSent": "تم طلب جولة جديدة من المضيف.",
+    "p2pNoMidExport": "يتوفر سجل اللعبة الكامل بعد انتهاء الجولة."
   },
   "hi": {
     "name": "हिन्दी",
@@ -4992,7 +5085,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "हर पत्ते का अनुमानित जोखिम %, जोड़ी की संभावना और शफ़ल सलाह देखने के लिए “◎ Eval” चालू करें।",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -5073,15 +5166,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "हर खिलाड़ी के पत्ते अलग और सुरक्षित रहते हैं, एन्क्रिप्टेड डील और राउंड के बाद सत्यापन के साथ। AI सीटें होस्ट डिवाइस पर चलती हैं।",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "ऑनलाइन रूम (रूम कोड)",
+    "transportLocal": "एक ही ब्राउज़र के टैब",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -5124,7 +5217,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "लागू करें और शुरू करें",
     "cancel": "रद्द करें",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "वर्तमान गेम रिकॉर्ड कॉपी या डाउनलोड करें, या नीचे सहेजा गया रिकॉर्ड पेस्ट करके पुनर्स्थापित करें।",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -5181,7 +5274,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "नया राउंड शुरू करें?",
+    "confirmNewDesc": "वर्तमान राउंड अभी चल रहा है।",
+    "confirmNewOk": "नया राउंड",
+    "reqNewRoundSent": "होस्ट को नया राउंड शुरू करने का अनुरोध भेजा गया।",
+    "p2pNoMidExport": "पूरा गेम रिकॉर्ड राउंड समाप्त होने के बाद उपलब्ध होगा।"
   },
   "bn": {
     "name": "বাংলা",
@@ -5248,7 +5346,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "প্রতিটি তাসের আনুমানিক ঝুঁকি %, জোড়ার সম্ভাবনা ও শাফল পরামর্শ দেখতে “◎ Eval” চালু করুন।",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -5329,15 +5427,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "প্রতিটি খেলোয়াড়ের তাস আলাদা থাকে, এনক্রিপ্টেড ডিল ও রাউন্ড শেষে যাচাইকরণসহ। AI আসন হোস্ট ডিভাইসে চলে।",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "অনলাইন রুম (রুম কোড)",
+    "transportLocal": "একই ব্রাউজারের ট্যাব",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -5380,7 +5478,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "প্রয়োগ করে শুরু করুন",
     "cancel": "বাতিল",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "গেম রেকর্ড কপি বা ডাউনলোড করুন, অথবা পুনরুদ্ধারের জন্য নিচে সংরক্ষিত রেকর্ড পেস্ট করুন।",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -5437,7 +5535,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "নতুন রাউন্ড শুরু করবেন?",
+    "confirmNewDesc": "বর্তমান রাউন্ডটি এখনো চলছে।",
+    "confirmNewOk": "নতুন রাউন্ড",
+    "reqNewRoundSent": "হোস্টকে নতুন রাউন্ডের অনুরোধ পাঠানো হয়েছে।",
+    "p2pNoMidExport": "রাউন্ড শেষ হওয়ার পর সম্পূর্ণ গেম রেকর্ড পাওয়া যাবে।"
   },
   "id": {
     "name": "Bahasa Indonesia",
@@ -5504,7 +5607,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Aktifkan “◎ Eval” untuk melihat perkiraan risiko joker tiap kartu, peluang pasangan, dan saran kocok.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -5585,15 +5688,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Kartu tiap pemain terisolasi dengan pembagian terenkripsi dan verifikasi akhir ronde. Kursi AI berjalan di perangkat host.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Ruang online (kode ruang)",
+    "transportLocal": "Tab browser yang sama",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -5636,7 +5739,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Terapkan & Mulai",
     "cancel": "Batal",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Salin atau unduh catatan permainan, atau tempel catatan tersimpan di bawah untuk memulihkan.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -5693,7 +5796,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Mulai ronde baru?",
+    "confirmNewDesc": "Ronde saat ini masih berlangsung.",
+    "confirmNewOk": "Ronde Baru",
+    "reqNewRoundSent": "Permintaan ronde baru dikirim ke host.",
+    "p2pNoMidExport": "Catatan lengkap tersedia setelah ronde selesai."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -5760,7 +5868,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "Bật “◎ Đánh giá” để xem rủi ro bài lẻ %, tỷ lệ ghép đôi và gợi ý xào bài.",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -5841,15 +5949,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "Bài mỗi người chơi được cách ly hoàn toàn, chia bài mã hóa và xác minh sau ván. Ghế AI chạy trên thiết bị chủ phòng.",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "Phòng trực tuyến (mã phòng)",
+    "transportLocal": "Các tab cùng trình duyệt",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -5892,7 +6000,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "Áp dụng & Chơi",
     "cancel": "Hủy",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "Sao chép hoặc tải bản ghi ván đấu, hoặc dán bản ghi đã lưu bên dưới để khôi phục.",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -5949,7 +6057,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "Bắt đầu ván mới?",
+    "confirmNewDesc": "Ván hiện tại vẫn đang diễn ra.",
+    "confirmNewOk": "Ván mới",
+    "reqNewRoundSent": "Đã gửi yêu cầu ván mới tới chủ phòng.",
+    "p2pNoMidExport": "Chỉ có thể xuất bản ghi đầy đủ sau khi kết thúc ván."
   },
   "th": {
     "name": "ไทย",
@@ -6016,7 +6129,7 @@ const messages = {
     "evalOff": "Off",
     "evalOn": "On",
     "evalLocked": "Disabled in match",
-    "evalPrompt": "Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.",
+    "evalPrompt": "เปิด “◎ ประเมิน” เพื่อดูความเสี่ยงไพ่อีแก่ % โอกาสจับคู่ และคำแนะนำการสับไพ่",
     "evalEscapeEst": "Est. escape vs Lv.{n}",
     "evalShuffleAdvice": "Tip: Shuffle your hand now to erase position memory.",
     "evalHoldingJoker": "You hold a suspected/known odd card!",
@@ -6097,15 +6210,15 @@ const messages = {
     "assistOff": "Off",
     "assistAll": "All players",
     "assistSeat0": "Seat 1 only",
-    "p2pCryptoNote": "Zero-trust Mental Poker (SRA) encrypted deal with single-slot key release on each blind draw and post-round proof check. AI seats run transparently on the host device.",
+    "p2pCryptoNote": "ไพ่ของผู้เล่นแต่ละคนแยกจากกันอย่างปลอดภัย พร้อมการแจกแบบเข้ารหัสและตรวจสอบหลังจบรอบ ที่นั่ง AI ทำงานบนเครื่องโฮสต์",
     "hostAiTag": "AI run by host",
     "cryptoTag": "SRA Encrypted",
     "createRoom": "Create Room",
     "joinRoom": "Join",
     "spectate": "Spectate",
     "transportLabel": "Transport",
-    "transportWebrtc": "WebRTC (PeerJS Cloud)",
-    "transportLocal": "Same-Browser Tabs",
+    "transportWebrtc": "ห้องออนไลน์ (รหัสห้อง)",
+    "transportLocal": "แท็บในเบราว์เซอร์เดียวกัน",
     "roomCodeLabel": "Room {code} · Players {p}/{t} · Spectators {s}/8",
     "roomWaiting": "Waiting for players… Share room code {code}.",
     "roomInvalidCode": "Enter a 4-character room code.",
@@ -6148,7 +6261,7 @@ const messages = {
     "fourColor": "4-Color suits (colorblind-friendly)",
     "applyStart": "ใช้และเริ่มเล่น",
     "cancel": "ยกเลิก",
-    "ioHint": "Copy or download the current game record, or paste a saved OLDMAID-RECORD v1 text below to restore directly.",
+    "ioHint": "คัดลอกหรือดาวน์โหลดบันทึกเกม หรือวางบันทึกที่เก็บไว้ด้านล่างเพื่อกู้คืน",
     "copy": "Copy",
     "downloadTxt": "Download .txt",
     "loadRecord": "Load Pasted Record",
@@ -6205,7 +6318,12 @@ const messages = {
     "helpLeisure": "Pure Casual Play: Virtual scoring only. No real money, deposits, or gambling features. Works 100% offline via the downloadable HTML file.",
     "fatalTitle": "Unexpected error",
     "resetAndReload": "Reset & Refresh",
-    "reloadOnly": "Refresh"
+    "reloadOnly": "Refresh",
+    "confirmNewTitle": "เริ่มรอบใหม่หรือไม่?",
+    "confirmNewDesc": "รอบปัจจุบันยังเล่นไม่จบ",
+    "confirmNewOk": "รอบใหม่",
+    "reqNewRoundSent": "ส่งคำขอเริ่มรอบใหม่ไปยังโฮสต์แล้ว",
+    "p2pNoMidExport": "สามารถส่งออกบันทึกเกมฉบับเต็มได้หลังจบรอบ"
   }
 };
 
@@ -7971,12 +8089,21 @@ if (typeof module !== 'undefined' && module.exports) {
       used.add(idx);
       perm.push(idx);
     }
-    // Reordering reveals sorted layout; preserve non-hot flags cleanly
+    // Reordering only rearranges the player's local view; remap opponent slot knowledge
+    // so Sort can NEVER bypass allowShuffle=false or erase opponent slot memory.
     const next = cloneState(state);
     const oldMeta = next.handMeta[seat];
     next.hands[seat] = newCardsOrder.slice();
     next.handMeta[seat] = perm.map(i => Object.assign({}, oldMeta[i]));
-    clearSlotKnowledgeForSeat(next, seat);
+    const invPerm = new Array(perm.length);
+    for (let newIdx = 0; newIdx < perm.length; newIdx++) invPerm[perm[newIdx]] = newIdx;
+    for (let obs = 0; obs < next.playerCount; obs++) {
+      next.knownSlots[obs] = next.knownSlots[obs].map(e => {
+        if (e.targetSeat !== seat) return e;
+        const mapped = invPerm[e.slotIndex];
+        return mapped !== undefined ? { targetSeat: e.targetSeat, slotIndex: mapped, card: e.card } : e;
+      });
+    }
     next.moveLog.push({ type: 'shuffle', seat, perm: perm.slice(), turn: next.turnNumber, sort: true });
     return { ok: true, state: next, perm };
   }
@@ -9200,6 +9327,8 @@ if (typeof module !== 'undefined' && module.exports) {
   let p2pMpSession = null;
   let p2pCardMap = null;
   let p2pCryptoVerified = null; // null | { ok: true, count } | { ok: false }
+  let p2pCanUndo = false;
+  let shuffleNudgeActive = false;
 
   const $ = id => document.getElementById(id);
 
@@ -9281,12 +9410,8 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function applyThemeAndPrefs() {
     document.documentElement.dataset.felt = prefs.felt || 'pine';
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      if ($(id)) $(id).value = prefs.felt || 'pine';
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      if ($(id)) $(id).checked = Boolean(prefs.fourColor);
-    }
+    if ($('helpFeltSelect')) $('helpFeltSelect').value = prefs.felt || 'pine';
+    if ($('helpFourColor')) $('helpFourColor').checked = Boolean(prefs.fourColor);
     if ($('levelSelect')) $('levelSelect').value = String(prefs.aiLevel);
   }
 
@@ -9552,41 +9677,61 @@ if (typeof module !== 'undefined' && module.exports) {
     maybeScheduleAI();
   }
 
+  function sanitizeStateForRemote(fullState, seat, isSpectator) {
+    const copy = Core.cloneState(fullState);
+    const isFinished = fullState.phase === 'finished';
+    if (!isFinished) {
+      copy.hands = fullState.hands.map((h, s) => (!isSpectator && s === seat ? h.slice() : h.map(() => -1)));
+      copy.handCounts = fullState.hands.map(h => h.length);
+      if (fullState.rules.deckMode === 'mystery51') copy.removedCard = null;
+      copy.openingHands = fullState.openingHands.map(h => h.map(() => -1));
+      copy.seed = 0;
+      copy.rngState = 0;
+      copy.moveLog = fullState.moveLog.map(m => {
+        if (m.type !== 'draw' || m.paired) return Object.assign({}, m);
+        const canSeeCard = !isSpectator && (m.seat === seat || m.target === seat);
+        return Object.assign({}, m, { card: canSeeCard ? m.card : -1 });
+      });
+    }
+    copy.knownSlots = isSpectator
+      ? []
+      : fullState.knownSlots.map((arr, obs) => (obs === seat ? arr : []));
+    copy.knownHeld = isSpectator
+      ? []
+      : fullState.knownHeld.map((arr, obs) => (obs === seat ? arr : []));
+    return copy;
+  }
+
   function broadcastP2PState() {
     if (!transport || !p2pIsHost || !state) return;
-    // Send sanitized public state to spectators
-    const publicCopy = Core.cloneState(state);
-    publicCopy.knownSlots = [];
-    publicCopy.knownHeld = [];
+    const proofBundle = (state.phase === 'finished' && p2pMpSession)
+      ? p2pMpSession.buildProofBundle()
+      : null;
+    const canUndoFlag = cursor > 0;
+
+    // Send strictly sanitized public state to spectators
     const safeForSpec = {
       type: 'state_sync',
-      state: Object.assign({}, publicCopy, {
-        hands: state.hands.map(h => h.map(() => -1)),
-        handCounts: state.hands.map(h => h.length),
-        removedCard: (state.phase === 'finished' || state.rules.deckMode === 'oldMaid51') ? state.removedCard : null
-      }),
+      state: sanitizeStateForRemote(state, -1, true),
       seatConfig,
       assistPolicy,
-      cryptoProof: p2pCryptoVerified
+      canUndo: false,
+      cryptoProof: p2pCryptoVerified,
+      proofBundle
     };
     transport.broadcast(safeForSpec, 'spectator');
 
-    // Send per-player isolated views over peer channel
+    // Send per-player isolated views over peer channel (zero secret leakage mid-round)
     for (const [peerId, seat] of p2pPeerSeats.entries()) {
-      const ownState = Core.cloneState(state);
-      ownState.hands = state.hands.map((h, s) => (s === seat || state.phase === 'finished' ? h.slice() : h.map(() => -1)));
-      if (state.phase !== 'finished' && state.rules.deckMode === 'mystery51') {
-        ownState.removedCard = null;
-      }
-      ownState.knownSlots = state.knownSlots.map((arr, obs) => (obs === seat ? arr : []));
-      ownState.knownHeld = state.knownHeld.map((arr, obs) => (obs === seat ? arr : []));
       transport.sendTo(peerId, {
         type: 'omd_private_sync',
         seat,
-        state: ownState,
+        state: sanitizeStateForRemote(state, seat, false),
         seatConfig,
         assistPolicy,
-        cryptoProof: p2pCryptoVerified
+        canUndo: canUndoFlag,
+        cryptoProof: p2pCryptoVerified,
+        proofBundle
       });
     }
   }
@@ -9607,6 +9752,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     commitSnapshot(res.state);
+    if (seat === activeViewerSeat) shuffleNudgeActive = false;
     if (activePuzzle && activePuzzle.preferShuffle && seat === 0) {
       showToast(t('puzzleShuffleOk'), 2400);
     } else if (isHumanSeat(seat)) {
@@ -9675,14 +9821,31 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function maybeScheduleAI() {
     clearAiTimer();
+    shuffleNudgeActive = false;
     if (!state || state.phase !== 'playing' || replayMode || curtainOpen) return;
     if (appMode === 'spectate' || appMode === 'puzzle') return;
     if (appMode === 'p2p' && !p2pIsHost) return;
     const seat = state.turn;
     if (seatConfig[seat]?.role !== 'ai') return;
 
+    // Give human players a real counter-shuffle window (1.3s) right after drawing an unpaired hot card
+    const la = state.lastAction;
+    const targetSeat = Core.getDrawTarget(state, seat);
+    const isHotCounterWindow = Boolean(
+      la && la.type === 'draw' && !la.paired &&
+      la.seat === targetSeat && isHumanSeat(la.seat) &&
+      state.rules.allowShuffle && !state.shuffledThisTurn[la.seat] &&
+      Array.isArray(state.hands[la.seat]) && state.hands[la.seat].length >= 2
+    );
+    const delayMs = isHotCounterWindow ? 1300 : 520;
+    if (isHotCounterWindow) {
+      shuffleNudgeActive = true;
+      if ($('shuffleBtn')) $('shuffleBtn').classList.add('shuffle-nudge');
+    }
+
     aiTimer = setTimeout(() => {
       aiTimer = null;
+      shuffleNudgeActive = false;
       if (!state || state.phase !== 'playing' || state.turn !== seat) return;
       const vis = Core.getVisibleState(state, seat);
       const lv = seatConfig[seat]?.level || prefs.aiLevel || 4;
@@ -9693,7 +9856,37 @@ if (typeof module !== 'undefined' && module.exports) {
       if (state.phase === 'playing' && state.turn === seat && act.index >= 0) {
         executeDraw(seat, act.index, true);
       }
-    }, 520);
+    }, delayMs);
+  }
+
+  function syncLocalViewerAfterHistoryMove() {
+    if (appMode !== 'local' || replayMode || !state || state.phase !== 'playing') return;
+    if (isHumanSeat(state.turn)) {
+      if (humanSeatCount() >= 2 && state.turn !== activeViewerSeat) {
+        openCurtainForSeat(state.turn);
+      } else {
+        activeViewerSeat = state.turn;
+        curtainOpen = false;
+        syncBodyCurtain();
+      }
+    } else {
+      curtainOpen = false;
+      syncBodyCurtain();
+    }
+  }
+
+  function jumpToSnapshot(targetIdx) {
+    if (!snapshots.length) return;
+    const idx = Math.max(0, Math.min(snapshots.length - 1, targetIdx));
+    clearAiTimer();
+    shuffleNudgeActive = false;
+    cursor = idx;
+    state = Core.cloneState(snapshots[cursor]);
+    highlightedHintSlot = -1;
+    replayMode = true;
+    curtainOpen = false;
+    syncBodyCurtain();
+    renderAll();
   }
 
   // Undo / Forward — Ironclad rule: AI always accepts; Human-to-Human asks consent
@@ -9703,6 +9896,7 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     clearAiTimer();
+    shuffleNudgeActive = false;
     if (appMode === 'solo' || appMode === 'puzzle') {
       // Jump back to the previous human decision point
       let nextCur = cursor - 1;
@@ -9714,10 +9908,27 @@ if (typeof module !== 'undefined' && module.exports) {
     state = Core.cloneState(snapshots[cursor]);
     highlightedHintSlot = -1;
     replayMode = false;
+    syncLocalViewerAfterHistoryMove();
+    if (appMode === 'p2p' && p2pIsHost) broadcastP2PState();
     renderAll();
+    maybeScheduleAI();
   }
 
   function handleUndoClick() {
+    if (replayMode) {
+      if (cursor <= 0) showToast(t('nothingToUndo'));
+      else jumpToSnapshot(cursor - 1);
+      return;
+    }
+    if (appMode === 'p2p' && !p2pIsHost) {
+      if (!p2pCanUndo) {
+        showToast(t('nothingToUndo'));
+        return;
+      }
+      transport?.sendTo(transport.hostPeerId, { type: 'undo_request', fromSeat: p2pMySeat });
+      showToast(t('cannotUndoP2P'));
+      return;
+    }
     if (cursor <= 0) {
       showToast(t('nothingToUndo'));
       return;
@@ -9734,22 +9945,35 @@ if (typeof module !== 'undefined' && module.exports) {
       return;
     }
     if (appMode === 'p2p') {
+      if (p2pPeerSeats.size === 0) {
+        applyUndoStep();
+        return;
+      }
       transport?.broadcast({ type: 'undo_request', fromSeat: p2pMySeat });
       showToast(t('cannotUndoP2P'));
     }
   }
 
   function handleRedoClick() {
+    if (replayMode) {
+      if (cursor >= snapshots.length - 1) showToast(t('nothingToRedo'));
+      else jumpToSnapshot(cursor + 1);
+      return;
+    }
     if (cursor >= snapshots.length - 1) {
       showToast(t('nothingToRedo'));
       return;
     }
     clearAiTimer();
+    shuffleNudgeActive = false;
     cursor += 1;
     state = Core.cloneState(snapshots[cursor]);
     highlightedHintSlot = -1;
     if (state.phase === 'playing') replayMode = false;
+    syncLocalViewerAfterHistoryMove();
+    if (appMode === 'p2p' && p2pIsHost) broadcastP2PState();
     renderAll();
+    maybeScheduleAI();
   }
 
   function renderRuleTag() {
@@ -9775,11 +9999,15 @@ if (typeof module !== 'undefined' && module.exports) {
       }
     }
     const hb = $('hostAiBadge');
+    const hasAi = seatConfig.slice(0, state.playerCount).some(s => s.role === 'ai');
     if (hb) {
-      const hasAi = seatConfig.slice(0, state.playerCount).some(s => s.role === 'ai');
       const show = (appMode === 'p2p' || appMode === 'spectate') && hasAi;
       hb.hidden = !show;
       if (show) hb.textContent = t('hostAiTag');
+    }
+    const lvlSel = $('levelSelect');
+    if (lvlSel) {
+      lvlSel.hidden = !hasAi || appMode === 'spectate' || (appMode === 'p2p' && !p2pIsHost);
     }
   }
 
@@ -9999,16 +10227,14 @@ if (typeof module !== 'undefined' && module.exports) {
 
   // Always update shared toolbar buttons BEFORE any early return!
   function renderActionButtons() {
-    const canUndo = cursor > 0;
+    const canUndo = (appMode === 'p2p' && !p2pIsHost) ? p2pCanUndo : cursor > 0;
     const canRedo = cursor < snapshots.length - 1;
     const evalAllowed = canUseEvalForViewer();
 
     for (const id of ['undoBtn', 'mUndoBtn']) {
       if ($(id)) $(id).disabled = !canUndo;
     }
-    for (const id of ['redoBtn', 'mRedoBtn']) {
-      if ($(id)) $(id).disabled = !canRedo;
-    }
+    if ($('redoBtn')) $('redoBtn').disabled = !canRedo;
     for (const id of ['evalToggleBtn', 'mEvalBtn']) {
       const b = $(id);
       if (b) {
@@ -10021,10 +10247,11 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     if (!state || curtainOpen || appMode === 'spectate') {
-      if ($('shuffleBtn')) $('shuffleBtn').disabled = true;
-      if ($('hintBtn')) $('hintBtn').disabled = true;
+      if ($('shuffleBtn')) {
+        $('shuffleBtn').disabled = true;
+        $('shuffleBtn').classList.remove('shuffle-nudge');
+      }
       if ($('sortBtn')) $('sortBtn').disabled = true;
-      if ($('discardInfoBtn')) $('discardInfoBtn').disabled = false;
       return;
     }
 
@@ -10033,10 +10260,9 @@ if (typeof module !== 'undefined' && module.exports) {
     const handLen = Array.isArray(state.hands[seat]) ? state.hands[seat].length : 0;
     const canShuffle = isPlaying && state.rules.allowShuffle && handLen >= 2 && !state.shuffledThisTurn[seat];
     $('shuffleBtn').disabled = !canShuffle;
-    $('hintBtn').disabled = !(isPlaying && state.turn === seat);
+    $('shuffleBtn').classList.toggle('shuffle-nudge', Boolean(canShuffle && shuffleNudgeActive));
     $('sortBtn').disabled = !(isPlaying && handLen >= 2);
     $('sortBtn').textContent = prefs.sortMode === 'rank' ? t('sortSuit') : t('sortRank');
-    $('discardInfoBtn').disabled = false;
   }
 
   function renderScoreboard() {
@@ -10149,12 +10375,32 @@ if (typeof module !== 'undefined' && module.exports) {
   function renderMoveLog() {
     const ol = $('moveLog');
     ol.replaceChildren();
-    if (state.openingDiscards.length > 0) {
+    const canStepReplay = snapshots.length > 1 && (replayMode || state.phase === 'finished');
+    const rBar = $('replayBar');
+    if (rBar) {
+      rBar.hidden = !canStepReplay;
+      if (canStepReplay) {
+        const lastIdx = snapshots.length - 1;
+        $('replayStepTag').textContent = `${cursor} / ${lastIdx}`;
+        $('replayFirstBtn').disabled = cursor <= 0;
+        $('replayPrevBtn').disabled = cursor <= 0;
+        $('replayNextBtn').disabled = cursor >= lastIdx;
+        $('replayLastBtn').disabled = cursor >= lastIdx;
+      }
+    }
+
+    const logSource = (replayMode && snapshots.length > 0)
+      ? snapshots[snapshots.length - 1]
+      : state;
+    if (logSource.openingDiscards.length > 0) {
       const li = document.createElement('li');
-      li.textContent = t('logOpening', { n: state.openingDiscards.length });
+      li.textContent = t('logOpening', { n: logSource.openingDiscards.length });
+      if (replayMode && cursor === 0) li.classList.add('active-step');
+      if (snapshots.length > 1) li.onclick = () => jumpToSnapshot(0);
       ol.append(li);
     }
-    for (const m of state.moveLog) {
+    for (let idx = 0; idx < logSource.moveLog.length; idx++) {
+      const m = logSource.moveLog[idx];
       const li = document.createElement('li');
       if (m.type === 'shuffle') {
         li.textContent = t(m.sort ? 'logSort' : 'logShuffle', { actor: seatDisplayName(m.seat) });
@@ -10172,9 +10418,14 @@ if (typeof module !== 'undefined' && module.exports) {
           i: m.index + 1
         });
       }
+      const stepIdx = idx + 1;
+      if (replayMode && cursor === stepIdx) li.classList.add('active-step');
+      if (snapshots.length > stepIdx) {
+        li.onclick = () => jumpToSnapshot(stepIdx);
+      }
       ol.append(li);
     }
-    ol.scrollTop = ol.scrollHeight;
+    if (!replayMode) ol.scrollTop = ol.scrollHeight;
   }
 
   function renderEvalPanel() {
@@ -10368,9 +10619,10 @@ if (typeof module !== 'undefined' && module.exports) {
     }
   }
 
-  function syncModeDialogFromState() {
+  function syncModeDialogFromState(forceMode) {
+    const targetMode = forceMode || (appMode === 'puzzle' || appMode === 'spectate' ? 'solo' : appMode);
     for (const b of document.querySelectorAll('#modeSegRow .seg-btn')) {
-      b.classList.toggle('active', b.dataset.mode === (appMode === 'puzzle' || appMode === 'spectate' ? 'solo' : appMode));
+      b.classList.toggle('active', b.dataset.mode === targetMode);
     }
     $('playerCountSelect').value = String(prefs.rules.playerCount);
     $('rDeckMode').value = prefs.rules.deckMode;
@@ -10382,7 +10634,7 @@ if (typeof module !== 'undefined' && module.exports) {
     for (const b of document.querySelectorAll('#presetSegRow .seg-btn')) {
       b.classList.toggle('active', b.dataset.preset === preset);
     }
-    $('p2pLobbyBox').hidden = !document.querySelector('#modeSegRow .seg-btn[data-mode="p2p"]')?.classList.contains('active');
+    $('p2pLobbyBox').hidden = targetMode !== 'p2p';
     buildSeatConfigUI();
   }
 
@@ -10505,6 +10757,8 @@ if (typeof module !== 'undefined' && module.exports) {
             executeDraw(msg.seat, msg.index, true);
           } else if (msg.type === 'req_shuffle' && senderSeat === msg.seat) {
             executeShuffle(msg.seat, true);
+          } else if (msg.type === 'req_new_round' && senderSeat !== undefined) {
+            startP2PRound();
           } else if (msg.type === 'undo_request' && senderSeat !== undefined) {
             $('undoReqDesc').textContent = t('undoRequestDesc', { name: seatDisplayName(senderSeat) });
             pendingUndoFrom = fromPeer;
@@ -10521,17 +10775,29 @@ if (typeof module !== 'undefined' && module.exports) {
           p2pMySeat = msg.seat;
           activeViewerSeat = msg.seat;
           state = msg.state;
+          p2pCanUndo = Boolean(msg.canUndo);
           if (Array.isArray(msg.seatConfig)) seatConfig = msg.seatConfig;
           if (msg.assistPolicy) assistPolicy = msg.assistPolicy;
-          p2pCryptoVerified = msg.cryptoProof || null;
+          if (msg.proofBundle && MP) {
+            const vr = MP.verifyProofBundle(msg.proofBundle);
+            p2pCryptoVerified = { ok: vr.ok, count: msg.cryptoProof?.count || Core.totalDeckSize(state.rules) };
+          } else {
+            p2pCryptoVerified = msg.cryptoProof || null;
+          }
           renderAll();
         } else if (msg.type === 'state_sync' && msg.state) {
           appMode = 'spectate';
           activeViewerSeat = -1;
           state = msg.state;
+          p2pCanUndo = false;
           if (Array.isArray(msg.seatConfig)) seatConfig = msg.seatConfig;
           if (msg.assistPolicy) assistPolicy = msg.assistPolicy;
-          p2pCryptoVerified = msg.cryptoProof || null;
+          if (msg.proofBundle && MP) {
+            const vr = MP.verifyProofBundle(msg.proofBundle);
+            p2pCryptoVerified = { ok: vr.ok, count: msg.cryptoProof?.count || Core.totalDeckSize(state.rules) };
+          } else {
+            p2pCryptoVerified = msg.cryptoProof || null;
+          }
           renderAll();
           showToast(t('spectateNotice'), 2200);
         } else if (msg.type === 'undo_request') {
@@ -10652,7 +10918,13 @@ if (typeof module !== 'undefined' && module.exports) {
     $('shareBtn').onclick = openShareDialog;
     $('resultShareBtn').onclick = openShareDialog;
     $('shareCopyLinkBtn').onclick = () => copyText($('shareUrlInput').value);
-    $('shareCopyRecordBtn').onclick = () => copyText(Core.serializeRecord(state, [0, 1, 2, 3].slice(0, state.playerCount).map(seatDisplayName)));
+    $('shareCopyRecordBtn').onclick = () => {
+      if ((appMode === 'p2p' && !p2pIsHost || appMode === 'spectate') && state.phase !== 'finished') {
+        showToast(t('p2pNoMidExport'));
+        return;
+      }
+      copyText(Core.serializeRecord(state, [0, 1, 2, 3].slice(0, state.playerCount).map(seatDisplayName)));
+    };
     $('shareNativeBtn').onclick = async () => {
       if (typeof navigator.share !== 'function') return;
       try {
@@ -10668,22 +10940,18 @@ if (typeof module !== 'undefined' && module.exports) {
       });
     }
 
-    // Appearance prefs sync
-    for (const id of ['feltSelect', 'helpFeltSelect']) {
-      $(id).onchange = ev => {
-        prefs.felt = ev.target.value;
-        saveJson(STORAGE_PREFS, prefs);
-        applyThemeAndPrefs();
-      };
-    }
-    for (const id of ['fourColorToggle', 'helpFourColor']) {
-      $(id).onchange = ev => {
-        prefs.fourColor = Boolean(ev.target.checked);
-        saveJson(STORAGE_PREFS, prefs);
-        applyThemeAndPrefs();
-        renderAll();
-      };
-    }
+    // Appearance prefs sync (unified in Help dialog)
+    $('helpFeltSelect').onchange = ev => {
+      prefs.felt = ev.target.value;
+      saveJson(STORAGE_PREFS, prefs);
+      applyThemeAndPrefs();
+    };
+    $('helpFourColor').onchange = ev => {
+      prefs.fourColor = Boolean(ev.target.checked);
+      saveJson(STORAGE_PREFS, prefs);
+      applyThemeAndPrefs();
+      renderAll();
+    };
 
     // Tabs (desktop side & mobile bottom)
     for (const btn of document.querySelectorAll('.mobile-tabs .tab-btn')) {
@@ -10709,31 +10977,33 @@ if (typeof module !== 'undefined' && module.exports) {
         renderAll();
       }
     };
-    $('hintBtn').onclick = () => {
-      if (!state || state.phase !== 'playing') return;
-      const vis = Core.getVisibleState(state, activeViewerSeat);
-      const ev = AI.evaluateState(vis, prefs.aiLevel);
-      if (!ev.ready) return;
-      if (ev.recommendShuffle) {
-        showToast(t('hintTextShuffle'), 2400);
-      } else {
-        highlightedHintSlot = ev.bestSlotIndex;
-        const pct = Math.round((ev.slots[ev.bestSlotIndex]?.pJoker || 0) * 100);
-        showToast(t('hintTextSlot', { i: ev.bestSlotIndex + 1, p: pct }), 2400);
-        renderCenterArena();
-      }
-    };
     $('puzzleHintBtn').onclick = () => {
       if (activePuzzle) showToast(t(activePuzzle.descKey), 3000);
     };
-    $('discardInfoBtn').onclick = () => {
-      switchTab('tracker');
-      switchSideTab('tracker');
-    };
 
-    // Toolbar & Mobile quick toolbar
+    // Replay step controls
+    $('replayFirstBtn').onclick = () => jumpToSnapshot(0);
+    $('replayPrevBtn').onclick = () => jumpToSnapshot(cursor - 1);
+    $('replayNextBtn').onclick = () => jumpToSnapshot(cursor + 1);
+    $('replayLastBtn').onclick = () => jumpToSnapshot(snapshots.length - 1);
+
+    // Toolbar & Mobile actions
+    function requestNewRound(skipConfirm) {
+      if (appMode === 'p2p' && !p2pIsHost) {
+        transport?.sendTo(transport.hostPeerId, { type: 'req_new_round', seat: p2pMySeat });
+        showToast(t('reqNewRoundSent'));
+        return;
+      }
+      if (!skipConfirm && state && state.phase === 'playing' && state.moveLog.length > 0 && appMode !== 'puzzle') {
+        $('confirmNewDialog').showModal();
+        return;
+      }
+      if (appMode === 'p2p' && p2pIsHost) startP2PRound();
+      else startNewRound();
+    }
+
     for (const id of ['undoBtn', 'mUndoBtn']) $(id).onclick = handleUndoClick;
-    for (const id of ['redoBtn', 'mRedoBtn']) $(id).onclick = handleRedoClick;
+    $('redoBtn').onclick = handleRedoClick;
     for (const id of ['evalToggleBtn', 'mEvalBtn']) {
       $(id).onclick = () => {
         if (!canUseEvalForViewer()) {
@@ -10750,19 +11020,18 @@ if (typeof module !== 'undefined' && module.exports) {
       };
     }
     for (const id of ['newRoundBtn', 'mNewBtn']) {
-      $(id).onclick = () => {
-        if (appMode === 'p2p' && p2pIsHost) startP2PRound();
-        else startNewRound();
-      };
+      $(id).onclick = () => requestNewRound(false);
     }
-    $('resultNextBtn').onclick = () => {
-      if (appMode === 'p2p' && p2pIsHost) startP2PRound();
-      else startNewRound();
+    $('confirmNewOkBtn').onclick = () => {
+      $('confirmNewDialog').close();
+      requestNewRound(true);
     };
+    $('resultNextBtn').onclick = () => requestNewRound(true);
     $('resultReplayBtn').onclick = () => {
       replayMode = true;
       $('roundResult').hidden = true;
       switchSideTab('record');
+      if (window.innerWidth <= 959) switchTab('record');
       renderAll();
     };
     for (const id of ['modeBtn', 'mModeBtn']) {
@@ -10890,6 +11159,10 @@ if (typeof module !== 'undefined' && module.exports) {
 
     // Record I/O dialog
     $('ioBtn').onclick = () => {
+      if ((appMode === 'p2p' && !p2pIsHost || appMode === 'spectate') && state.phase !== 'finished') {
+        showToast(t('p2pNoMidExport'));
+        return;
+      }
       const names = [];
       for (let s = 0; s < state.playerCount; s++) names.push(seatDisplayName(s));
       $('ioTextarea').value = Core.serializeRecord(state, names);
@@ -10967,8 +11240,9 @@ if (typeof module !== 'undefined' && module.exports) {
     if (qs.has('room')) {
       $('joinRoomInput').value = P2P.normalizeRoomCode(qs.get('room'));
       setTimeout(() => {
-        syncModeDialogFromState();
+        syncModeDialogFromState('p2p');
         $('modeDialog').showModal();
+        $('joinRoomBtn')?.focus();
       }, 250);
     }
     return false;

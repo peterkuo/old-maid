@@ -77,3 +77,19 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs old-maid --sync --queue
 - **正式網址 / Pages**：[https://peterkuo.github.io/old-maid/](https://peterkuo.github.io/old-maid/)（`main` / `/` 已啟用）
 - **交付版本**：`v001`（程式提交 `059720f9e0e1ff851cbdc858b030f9e26fa16f1b`，純交接紀錄不升版）
 - **公開目錄佇列**：已投遞進 `webapp-kit` `directory-queue`，待全批補推完成後合批同步至 `webApps`。
+
+## Wave4A-PokerRed 修繕紀錄（`v002`，2026-12-26）
+- **修繕依據**：依 `docs/REVIEW.md` 紅燈審查意見完成全部關鍵 Bug 與 Top 3 升級：
+  1. **P2P 進房引導、暗牌隔離與客端同步**：`?room=ABCD` 自動切換 `#modeDialog` 至 P2P 分頁並展開 `#p2pLobbyBox`；`broadcastP2PState()` 與 `p2p-net.js` 對局中嚴格遮罩 `openingHands`、`seed`、`rngState` 與他人非配對 `moveLog.card`，並禁止客端／觀戰者對局中匯出暗牌紀錄；客端按「新局／下一局」改發 `req_new_round` 給房主，房主同意悔棋後即時廣播同步，終局由客端獨立執行 `MP.verifyProofBundle()` 驗牌。
+  2. **同機傳玩悔棋死鎖與理牌漏洞修復**：`local` 模式悔棋／前進同步更新 `activeViewerSeat = state.turn` 並觸發防偷窺遮罩；`old-maid-core.js` `reorderHand()` 改為依排列重新映射對手 `knownSlots`，不再清除記憶或繞過 `allowShuffle=false`。
+  3. **手機牌桌 3 排減為 2 排與 ≥44px 觸控熱區**：移除冗餘 `#hintBtn`、`#discardInfoBtn`、`.mobile-quick-bar` 與 `#modeDialog` 重複外觀設定（統一留在「？」）；手牌下方整合為單一 44px 行動列並拉出 `#shuffleBtn` 主強調色；「新局」加入對局中確認彈窗防誤觸；頂列 `#levelSelect` 依有無 AI 座位智慧顯隱。
+  4. **終局復盤步進控制與熱牌 1.3s 反制窗**：`.panel-record` 新增 `#replayBar`（`|< < X/Y > >|`）與點擊紀錄行跳步；真人剛抽入未配對熱牌且下家 AI 即將抽牌時，AI 延遲放寬至 `1300ms` 並高亮提示「洗牌」；18 語系同步補齊新鍵並潤飾去工程師腔文案。
+- **測試與驗收（全綠）**：
+  - `node tools/offline.mjs` 重建 `offline.html`（`v002`）
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `stability-lint old-maid`：0 error(s), 0 warn(s)
+  - `test-properties.mjs`：10/10 題庫 + 150 局 + Sort 記憶重映射 PASS
+  - `test-crypto-p2p.mjs`：PASS
+  - `test-e2e-edge.mjs`：桌機 1280×800 / 手機 390×844 / `?room=` 進房 / 同機悔棋不死鎖 / 雙分頁 P2P / `file://` offline 全過，0 console/page errors
+  - `test-mutation.mjs`：12/12 KILLED (100%)
+  - `stability-smoke old-maid`：5/5 gates PASS

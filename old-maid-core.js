@@ -593,12 +593,21 @@
       used.add(idx);
       perm.push(idx);
     }
-    // Reordering reveals sorted layout; preserve non-hot flags cleanly
+    // Reordering only rearranges the player's local view; remap opponent slot knowledge
+    // so Sort can NEVER bypass allowShuffle=false or erase opponent slot memory.
     const next = cloneState(state);
     const oldMeta = next.handMeta[seat];
     next.hands[seat] = newCardsOrder.slice();
     next.handMeta[seat] = perm.map(i => Object.assign({}, oldMeta[i]));
-    clearSlotKnowledgeForSeat(next, seat);
+    const invPerm = new Array(perm.length);
+    for (let newIdx = 0; newIdx < perm.length; newIdx++) invPerm[perm[newIdx]] = newIdx;
+    for (let obs = 0; obs < next.playerCount; obs++) {
+      next.knownSlots[obs] = next.knownSlots[obs].map(e => {
+        if (e.targetSeat !== seat) return e;
+        const mapped = invPerm[e.slotIndex];
+        return mapped !== undefined ? { targetSeat: e.targetSeat, slotIndex: mapped, card: e.card } : e;
+      });
+    }
     next.moveLog.push({ type: 'shuffle', seat, perm: perm.slice(), turn: next.turnNumber, sort: true });
     return { ok: true, state: next, perm };
   }

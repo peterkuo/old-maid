@@ -36,11 +36,13 @@
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Old Maid Classic</h1>
         <span id="modeBadge" class="mode-badge" data-text="modeSolo">Solo vs AI</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v002 by TaiOne</span>
       </div>
       <div class="top-controls">
         <select id="levelSelect" class="ctrl-select level-select" aria-label="AI Difficulty"></select>
         <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        <button id="mNewBtn" type="button" class="icon-btn mobile-only-btn" aria-label="New Round" title="New Round">↺</button>
+        <button id="mModeBtn" type="button" class="icon-btn mobile-only-btn" aria-label="Mode &amp; Rules" aria-haspopup="dialog" title="Mode">☰</button>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -121,15 +123,6 @@
             <button id="puzzleHintBtn" type="button" class="mini-btn" data-text="hint">Hint</button>
           </div>
 
-          <!-- Mobile Quick Toolbar (always reachable without switching tabs) -->
-          <div class="mobile-quick-bar" aria-label="Quick controls">
-            <button id="mUndoBtn" type="button" class="mq-btn" data-text="undoShort">↶</button>
-            <button id="mRedoBtn" type="button" class="mq-btn" data-text="redoShort">↷</button>
-            <button id="mEvalBtn" type="button" class="mq-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
-            <button id="mNewBtn" type="button" class="mq-btn" data-text="newRound">↺ New</button>
-            <button id="mModeBtn" type="button" class="mq-btn" aria-haspopup="dialog" data-text="modeMenu">☰ Mode</button>
-          </div>
-
           <!-- Bottom Self Seat Info + Hand Area -->
           <div class="self-zone">
             <div id="seat0" class="self-meta">
@@ -144,12 +137,12 @@
 
             <div id="playerHand" class="player-hand" role="group" aria-label="Your hand"></div>
 
-            <!-- Action Row -->
+            <!-- Single Unified Action Row (>=44px tap targets) -->
             <div class="hand-actions">
               <button id="shuffleBtn" type="button" class="act-btn primary" data-text="shuffleHand">Shuffle Hand</button>
-              <button id="hintBtn" type="button" class="act-btn" data-text="hint">Hint</button>
               <button id="sortBtn" type="button" class="act-btn" data-text="sortRank">Sort</button>
-              <button id="discardInfoBtn" type="button" class="act-btn subtle" data-text="pairsBtn">Pairs</button>
+              <button id="mUndoBtn" type="button" class="act-btn mobile-only-btn" data-text="undoShort" aria-label="Undo">↶</button>
+              <button id="mEvalBtn" type="button" class="act-btn eval-btn mobile-only-btn" aria-pressed="false" data-text="evalBtn">◎ Eval</button>
             </div>
           </div>
 
@@ -239,6 +232,13 @@
               <button id="puzzleBtn" type="button" class="mini-btn" aria-haspopup="dialog" data-text="puzzles">Puzzles</button>
             </div>
           </div>
+          <div id="replayBar" class="replay-bar" hidden aria-label="Replay controls">
+            <button id="replayFirstBtn" type="button" class="mini-btn" aria-label="First step">|&lt;</button>
+            <button id="replayPrevBtn" type="button" class="mini-btn" aria-label="Previous step">&lt;</button>
+            <span id="replayStepTag" class="replay-step-tag" dir="ltr">0 / 0</span>
+            <button id="replayNextBtn" type="button" class="mini-btn" aria-label="Next step">&gt;</button>
+            <button id="replayLastBtn" type="button" class="mini-btn" aria-label="Last step">&gt;|</button>
+          </div>
           <ol id="moveLog" class="move-log" aria-live="off"></ol>
         </section>
 
@@ -280,6 +280,16 @@
     <div class="modal-actions">
       <button id="undoAcceptBtn" type="button" class="act-btn primary" data-text="accept">Accept</button>
       <button id="undoDeclineBtn" type="button" class="act-btn" data-text="decline">Decline</button>
+    </div>
+  </dialog>
+
+  <!-- Confirm New Round Modal (prevents accidental mid-game reset) -->
+  <dialog id="confirmNewDialog" class="modal-dialog" aria-labelledby="confirmNewTitle">
+    <h2 id="confirmNewTitle" data-text="confirmNewTitle">Start a new round?</h2>
+    <p id="confirmNewDesc" data-text="confirmNewDesc">The current round is still in progress.</p>
+    <div class="modal-actions">
+      <button id="confirmNewOkBtn" type="button" class="act-btn primary" data-text="confirmNewOk">New Round</button>
+      <button type="button" class="act-btn" data-close="confirmNewDialog" data-text="cancel">Cancel</button>
     </div>
   </dialog>
 
@@ -366,21 +376,6 @@
             </select>
           </label>
           <label class="switch-row"><input id="rAllowShuffle" type="checkbox" checked><span data-text="ruleAllowShuffle">Allow hand shuffle counter-play</span></label>
-        </div>
-      </div>
-
-      <div class="form-section">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="feltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="fourColorToggle" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
         </div>
       </div>
     </div>
@@ -496,7 +491,7 @@
       <footer class="help-footer">
         <p data-text="author"></p>
         <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=old-maid&amp;v=v001&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
+        <a id="feedbackLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/feedback/?app=old-maid&amp;v=v002&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedbackLink">Report issue / suggestion / wish</a>
         <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
       </footer>
     </div>

@@ -121,10 +121,15 @@ assert.equal(Core.parseRecord('OLDMAID-RECORD v1\n{bad json').ok, false);
   assert.equal(Core.verifyConservation(badDup).ok, false, 'verifyConservation must reject duplicate card');
 }
 
-// 4. Shuffle erases private slot memory of that seat
+// 4. Shuffle erases private slot memory of that seat, while Sort (reorderHand) preserves & remaps it
 {
   const loaded = Core.loadPuzzle('omd-05'); // seat 1 knows seat 0 slot 1 is JR
   assert.ok(loaded.state.knownSlots[1].some(e => e.targetSeat === 0 && e.card === Core.CARD_JOKER));
+  const reversed = loaded.state.hands[0].slice().reverse();
+  const sorted = Core.reorderHand(loaded.state, 0, reversed);
+  assert.ok(sorted.ok);
+  const remapped = sorted.state.knownSlots[1].find(e => e.targetSeat === 0 && e.card === Core.CARD_JOKER);
+  assert.ok(remapped && remapped.slotIndex === 0, 'Sort must remap rather than erase opponent slot memory');
   const sh = Core.shuffleHand(loaded.state, 0);
   assert.ok(sh.ok);
   assert.equal(sh.state.knownSlots[1].filter(e => e.targetSeat === 0).length, 0, 'Shuffle must erase opponent slot memory');

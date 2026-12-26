@@ -155,15 +155,14 @@ try {
   assert.equal(evalCheck.slotRows, initCheck.targetCount, 'Eval panel must show every target slot');
   assert.equal(evalCheck.riskBadges, initCheck.targetCount, 'Target fan must render risk badges when Eval is on');
 
-  // Button Liveness: shuffleBtn, hintBtn, sortBtn, discardInfoBtn
-  await desk.eval(`document.getElementById('hintBtn').click()`);
+  // Button Liveness: shuffleBtn, sortBtn (hintBtn & discardInfoBtn pruned in v002)
   await desk.eval(`document.getElementById('sortBtn').click()`);
   if (await desk.eval(`!document.getElementById('shuffleBtn').disabled`)) {
     await desk.eval(`document.getElementById('shuffleBtn').click()`);
     await wait(80);
     assert.equal(await desk.eval(`document.getElementById('shuffleBtn').disabled`), true, 'Shuffle should disable after 1 shuffle this turn');
   }
-  await desk.eval(`document.getElementById('discardInfoBtn').click()`);
+  await desk.eval(`document.getElementById('sideTabTracker').click()`);
   assert.equal(await desk.eval(`document.getElementById('paneSide').dataset.sideTab`), 'tracker');
 
   // Perform a real blind draw + verify undo & forward buttons activate
@@ -223,7 +222,7 @@ try {
     assert.ok(ov <= 1, `Mobile overflow on ${tabId}: ${ov}px`);
   }
 
-  // Pass-and-Play anti-peek curtain hides tracker cards
+  // Pass-and-Play anti-peek curtain hides tracker cards & Undo does NOT deadlock
   await mob.eval(`document.getElementById('mModeBtn').click()`);
   await wait(80);
   await mob.eval(`document.querySelector('#modeSegRow .seg-btn[data-mode="local"]').click()`);
@@ -233,6 +232,38 @@ try {
   await mob.eval(`document.getElementById('curtainRevealBtn').click()`);
   await wait(80);
   assert.equal(await mob.eval(`document.body.classList.contains('curtain-active')`), false);
+  // Seat 0 draws -> transitions to Seat 1 curtain -> reveal -> Undo -> accept -> must sync viewer & allow draw (no deadlock!)
+  await mob.eval(`document.querySelector('#targetFan .draw-slot-btn:not(:disabled)')?.click()`);
+  await wait(120);
+  if (await mob.eval(`document.body.classList.contains('curtain-active')`)) {
+    await mob.eval(`document.getElementById('curtainRevealBtn').click()`);
+    await wait(80);
+  }
+  await mob.eval(`document.getElementById('mUndoBtn').click()`);
+  await wait(80);
+  if (await mob.eval(`document.getElementById('undoReqDialog').open`)) {
+    await mob.eval(`document.getElementById('undoAcceptBtn').click()`);
+    await wait(100);
+  }
+  if (await mob.eval(`document.body.classList.contains('curtain-active')`)) {
+    await mob.eval(`document.getElementById('curtainRevealBtn').click()`);
+    await wait(80);
+  }
+  assert.ok(await mob.eval(`document.querySelectorAll('#targetFan .draw-slot-btn:not(:disabled)').length >= 1`), 'Pass-and-Play undo must not deadlock target fan');
+
+  // 2b. ?room=ABCD invite link must open Mode dialog directly on P2P tab with lobby visible
+  const inviteTab = await openTab(url + '?lang=zh-TW&room=ABCD');
+  await wait(450);
+  const inviteCheck = await inviteTab.eval(`({
+    dialogOpen: document.getElementById('modeDialog').open,
+    p2pActive: document.querySelector('#modeSegRow .seg-btn[data-mode="p2p"]').classList.contains('active'),
+    lobbyVisible: !document.getElementById('p2pLobbyBox').hidden,
+    codeVal: document.getElementById('joinRoomInput').value
+  })`);
+  assert.equal(inviteCheck.dialogOpen, true, '?room= must open mode dialog');
+  assert.equal(inviteCheck.p2pActive, true, '?room= must switch to p2p tab');
+  assert.equal(inviteCheck.lobbyVisible, true, '?room= must show #p2pLobbyBox');
+  assert.equal(inviteCheck.codeVal, 'ABCD', '?room= must prefill room code');
 
   // 3. Corrupted storage resilience test
   const corrupt = await openTab(url);

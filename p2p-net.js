@@ -35,6 +35,9 @@
 
   function filterForSpectator(msg) {
     if (!msg || typeof msg !== 'object') return null;
+    // Built-in secret envelope blacklist (does not rely on root.MentalPoker being loaded)
+    if (msg.type === 'mp_card_key' && msg.scope !== 'public') return null;
+    if (msg.type === 'mp_hand_private' || msg.type === 'mp_key_handover') return null;
     if (root.MentalPoker && !root.MentalPoker.sanitizeForSpectator(msg)) return null;
     if (msg.type === 'private_hand' ||
         msg.type === 'mp_draw_key_private' ||
@@ -45,29 +48,47 @@
     }
     if (msg.type === 'state_sync' && msg.state && typeof msg.state === 'object') {
       const safeState = Object.assign({}, msg.state);
+      const isFinished = safeState.phase === 'finished';
       if (Array.isArray(safeState.hands)) {
         safeState.handCounts = safeState.hands.map(h => (Array.isArray(h) ? h.length : 0));
         safeState.hands = safeState.hands.map(h => (Array.isArray(h) ? h.map(() => -1) : []));
       }
-      if (safeState.phase !== 'finished') {
+      safeState.seed = 0;
+      safeState.rngState = 0;
+      if (!isFinished) {
         if (safeState.rules?.deckMode === 'mystery51') {
           safeState.removedCard = null;
         }
         if (Array.isArray(safeState.openingHands)) {
           safeState.openingHands = safeState.openingHands.map(h => (Array.isArray(h) ? h.map(() => -1) : []));
         }
-        safeState.seed = 0;
-        safeState.rngState = 0;
         if (Array.isArray(safeState.moveLog)) {
-          safeState.moveLog = safeState.moveLog.map(m => (
-            m && m.type === 'draw' && !m.paired ? Object.assign({}, m, { card: -1 }) : m
-          ));
+          safeState.moveLog = safeState.moveLog.map(m => {
+            if (!m || typeof m !== 'object') return m;
+            if (m.type === 'draw' && !m.paired) return Object.assign({}, m, { card: -1 });
+            if (m.type === 'shuffle') return Object.assign({}, m, { perm: [] });
+            return m;
+          });
+        }
+        if (safeState.lastAction && safeState.lastAction.type === 'draw' && !safeState.lastAction.paired && 'card' in safeState.lastAction) {
+          safeState.lastAction = Object.assign({}, safeState.lastAction, { card: -1 });
+        }
+        if (safeState.cryptoProof && typeof safeState.cryptoProof === 'object') {
+          safeState.cryptoProof = { ok: Boolean(safeState.cryptoProof.ok), count: Number(safeState.cryptoProof.count) || 0 };
         }
       }
       delete safeState.viewerKnownSlots;
+      delete safeState.viewerKnownHeld;
+      delete safeState.knownSlots;
+      delete safeState.knownHeld;
       delete safeState.knownMemory;
       delete safeState.privateDrawReveal;
-      return Object.assign({}, msg, { state: safeState });
+      delete safeState.processedReqIds;
+      delete safeState.undoStack;
+      delete safeState.redoStack;
+      const out = Object.assign({}, msg, { state: safeState });
+      if (!isFinished) out.proofBundle = null;
+      return out;
     }
     return msg;
   }
@@ -368,12 +389,13 @@
 
     close() {
       this.closed = true;
-      if (this.heartbeatTimer) clearInterval(this.heartbeatTimer);
+      if (this.heartbeatTimer) { clearInterval(this.heartbeatTimer); this.heartbeatTimer = null; }
       for (const entry of this.conns.values()) {
         try { entry.close(); } catch { /* ignore */ }
       }
       this.conns.clear();
       this.spectatorIds.clear();
+      this.seenMsgIds.clear();
       if (this.bc) { try { this.bc.close(); } catch { /* ignore */ } this.bc = null; }
       if (this.ws) { try { this.ws.close(); } catch { /* ignore */ } this.ws = null; }
     }

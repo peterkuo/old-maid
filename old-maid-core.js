@@ -257,7 +257,10 @@
       rngState: state.rngState,
       seed: state.seed,
       puzzleId: state.puzzleId || null,
-      cryptoProof: state.cryptoProof || null
+      cryptoProof: state.cryptoProof || null,
+      seq: Number.isInteger(state.seq) ? state.seq : 0,
+      controllerEpoch: Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0,
+      processedReqIds: Array.isArray(state.processedReqIds) ? state.processedReqIds.slice() : []
     };
   }
 
@@ -414,9 +417,14 @@
     const phase = activeNow.length <= 1 ? 'finished' : 'playing';
     const loserSeat = phase === 'finished' ? (activeNow.length === 1 ? activeNow[0] : -1) : -1;
     const roundDeltas = phase === 'finished' ? computeRoundDeltas(pc, finishOrder, loserSeat) : new Array(pc).fill(0);
+    if (phase === 'finished') turn = -1;
 
     const initialMatchScores = Array.isArray(o.initialMatchScores) && o.initialMatchScores.length === pc
-      ? o.initialMatchScores.map(n => noNegZero(Number(n) || 0))
+      ? o.initialMatchScores.map(n => {
+          if (typeof n === 'boolean' || n === null || n === '') return 0;
+          const v = Number(n);
+          return Number.isFinite(v) ? noNegZero(Math.trunc(v)) : 0;
+        })
       : new Array(pc).fill(0);
 
     const state = {
@@ -450,7 +458,10 @@
       rngState,
       seed: baseSeed,
       puzzleId: o.puzzleId || null,
-      cryptoProof: null
+      cryptoProof: null,
+      seq: 0,
+      controllerEpoch: 0,
+      processedReqIds: []
     };
 
     // Optional puzzle-supplied private memories and hot-card flags
@@ -522,7 +533,7 @@
   function shuffleHand(state, seat, customPerm) {
     if (state.phase !== 'playing') return { ok: false, error: 'not_playing' };
     if (!state.rules.allowShuffle) return { ok: false, error: 'shuffle_disabled' };
-    if (seat < 0 || seat >= state.playerCount) return { ok: false, error: 'invalid_seat' };
+    if (!Number.isInteger(seat) || seat < 0 || seat >= state.playerCount) return { ok: false, error: 'invalid_seat' };
     const hand = state.hands[seat];
     if (hand.length < 2) return { ok: false, error: 'too_few_cards' };
     if (state.shuffledThisTurn[seat]) return { ok: false, error: 'already_shuffled' };
@@ -575,12 +586,13 @@
       pair: null,
       turn: next.turnNumber
     };
+    next.seq = (Number.isInteger(next.seq) ? next.seq : 0) + 1;
     return { ok: true, state: next, perm };
   }
 
   function reorderHand(state, seat, newCardsOrder) {
     if (state.phase !== 'playing') return { ok: false, error: 'not_playing' };
-    if (seat < 0 || seat >= state.playerCount) return { ok: false, error: 'invalid_seat' };
+    if (!Number.isInteger(seat) || seat < 0 || seat >= state.playerCount) return { ok: false, error: 'invalid_seat' };
     const hand = state.hands[seat];
     if (!Array.isArray(newCardsOrder) || newCardsOrder.length !== hand.length) {
       return { ok: false, error: 'invalid_order' };
@@ -609,6 +621,7 @@
       });
     }
     next.moveLog.push({ type: 'shuffle', seat, perm: perm.slice(), turn: next.turnNumber, sort: true });
+    next.seq = (Number.isInteger(next.seq) ? next.seq : 0) + 1;
     return { ok: true, state: next, perm };
   }
 
@@ -720,8 +733,62 @@
       next.turn = nextActiveSeat(next, drawerSeat);
       next.shuffledThisTurn[next.turn] = false;
     }
+    next.seq = (Number.isInteger(next.seq) ? next.seq : 0) + 1;
 
     return { ok: true, state: next, card, paired, pair: pairCards, targetSeat, targetEscaped, drawerEscaped };
+  }
+
+  const MAX_PROCESSED_REQ_IDS = 128;
+
+  function bumpControllerEpoch(state) {
+    const next = cloneState(state);
+    next.controllerEpoch = (Number.isInteger(next.controllerEpoch) ? next.controllerEpoch : 0) + 1;
+    next.seq = (Number.isInteger(next.seq) ? next.seq : 0) + 1;
+    return next;
+  }
+
+  // Unified authoritative action wrapper: checks reqId idempotency, stale seq, and controllerEpoch
+  // BEFORE checking terminal phase (KNOWN_BUGS #15).
+  function applyAction(state, action) {
+    if (!state || !action || typeof action !== 'object') {
+      return { ok: false, error: 'invalid_action', state };
+    }
+    const reqIds = Array.isArray(state.processedReqIds) ? state.processedReqIds : [];
+    const curSeq = Number.isInteger(state.seq) ? state.seq : 0;
+    const curEpoch = Number.isInteger(state.controllerEpoch) ? state.controllerEpoch : 0;
+
+    if (typeof action.reqId === 'string' && action.reqId && reqIds.includes(action.reqId)) {
+      return { ok: true, ignored: 'duplicate_reqId', state };
+    }
+    if (typeof action.seq === 'number' && Number.isFinite(action.seq) && action.seq < curSeq) {
+      return { ok: true, ignored: 'stale_seq', state };
+    }
+    if (Number.isInteger(action.controllerEpoch) && action.controllerEpoch < curEpoch) {
+      return { ok: true, ignored: 'stale_epoch', state };
+    }
+    if (state.phase !== 'playing') {
+      return { ok: false, error: 'not_playing', state };
+    }
+
+    let res;
+    if (action.type === 'draw') {
+      res = drawCard(state, action.seat, action.index);
+    } else if (action.type === 'shuffle') {
+      res = shuffleHand(state, action.seat, action.perm);
+    } else if (action.type === 'reorder') {
+      res = reorderHand(state, action.seat, action.order);
+    } else {
+      return { ok: false, error: 'unknown_action', state };
+    }
+    if (!res.ok) return Object.assign({}, res, { state });
+
+    if (typeof action.reqId === 'string' && action.reqId) {
+      res.state.processedReqIds.push(action.reqId);
+      if (res.state.processedReqIds.length > MAX_PROCESSED_REQ_IDS) {
+        res.state.processedReqIds = res.state.processedReqIds.slice(-MAX_PROCESSED_REQ_IDS);
+      }
+    }
+    return res;
   }
 
   function verifyConservation(state) {
@@ -760,7 +827,7 @@
 
   // Strictly isolated perspective for AI & Online Spectators (viewerSeat = -1 for spectator)
   function getVisibleState(state, viewerSeat) {
-    const isSpectator = viewerSeat < 0 || viewerSeat >= state.playerCount;
+    const isSpectator = !Number.isInteger(viewerSeat) || viewerSeat < 0 || viewerSeat >= state.playerCount;
     const isFinished = state.phase === 'finished';
     const revealMystery = isFinished || state.rules.deckMode === 'oldMaid51';
     return {
@@ -797,6 +864,49 @@
         pair: state.lastAction.pair ? state.lastAction.pair.slice() : null
       }) : null
     };
+  }
+
+  // Canonical remote/player state sanitizer (single source of truth for P2P & QA isolation).
+  // Self-contained: never depends on external globals like MentalPoker (KNOWN_BUGS #13, #19).
+  function sanitizeStateForPlayer(fullState, viewerSeat) {
+    const isSpectator = !Number.isInteger(viewerSeat) || viewerSeat < 0 || viewerSeat >= fullState.playerCount;
+    const copy = cloneState(fullState);
+    const isFinished = fullState.phase === 'finished';
+    copy.handCounts = fullState.hands.map(h => (Array.isArray(h) ? h.length : 0));
+    copy.seed = 0;
+    copy.rngState = 0;
+    if (!isFinished) {
+      copy.hands = fullState.hands.map((h, s) => (!isSpectator && s === viewerSeat ? h.slice() : h.map(() => -1)));
+      if (fullState.rules.deckMode === 'mystery51') copy.removedCard = null;
+      copy.openingHands = fullState.openingHands.map(h => h.map(() => -1));
+      copy.moveLog = fullState.moveLog.map(m => {
+        if (!m || typeof m !== 'object') return m;
+        if (m.type === 'draw' && !m.paired) {
+          const canSeeCard = !isSpectator && (m.seat === viewerSeat || m.target === viewerSeat);
+          return Object.assign({}, m, { card: canSeeCard ? m.card : -1 });
+        }
+        if (m.type === 'shuffle') {
+          const canSeePerm = !isSpectator && m.seat === viewerSeat;
+          return canSeePerm ? Object.assign({}, m) : Object.assign({}, m, { perm: [] });
+        }
+        return Object.assign({}, m);
+      });
+      if (copy.lastAction && copy.lastAction.type === 'draw' && !copy.lastAction.paired && 'card' in copy.lastAction) {
+        const canSeeLast = !isSpectator && (copy.lastAction.seat === viewerSeat || copy.lastAction.target === viewerSeat);
+        if (!canSeeLast) copy.lastAction.card = -1;
+      }
+      copy.cryptoProof = copy.cryptoProof && typeof copy.cryptoProof === 'object'
+        ? { ok: Boolean(copy.cryptoProof.ok), count: Number(copy.cryptoProof.count) || 0 }
+        : null;
+    }
+    copy.knownSlots = isSpectator
+      ? []
+      : fullState.knownSlots.map((arr, obs) => (obs === viewerSeat ? arr : []));
+    copy.knownHeld = isSpectator
+      ? []
+      : fullState.knownHeld.map((arr, obs) => (obs === viewerSeat ? arr : []));
+    delete copy.processedReqIds;
+    return copy;
   }
 
   // Record format: OLDMAID-RECORD v1
@@ -851,8 +961,8 @@
       removedCard = Number.isInteger(data.removedCard) ? data.removedCard : parseCard(String(data.removedCard));
     }
     let state = buildInitialState(rules, {
-      seed: data.seed || 1,
-      startingSeat: data.startingSeat || 0,
+      seed: Number.isFinite(data.seed) ? (data.seed | 0) : 1,
+      startingSeat: Number.isInteger(data.startingSeat) ? data.startingSeat : 0,
       removedCard,
       presetHands: openingHands,
       initialMatchScores: data.initialMatchScores
@@ -860,9 +970,13 @@
     const snapshots = [cloneState(state)];
     const moves = Array.isArray(data.moves) ? data.moves : [];
     for (const mv of moves) {
+      if (!mv || typeof mv !== 'object' || !Number.isInteger(mv.s)) {
+        return { ok: false, error: 'unknown_move' };
+      }
       if (mv.t === 'S') {
         if (mv.so) {
           const hand = state.hands[mv.s];
+          if (!Array.isArray(hand)) return { ok: false, error: 'replay_sort_invalid_seat' };
           const reordered = Array.isArray(mv.p) ? mv.p.map(idx => hand[idx]) : hand;
           const res = reorderHand(state, mv.s, reordered);
           if (!res.ok) return { ok: false, error: 'replay_sort_' + res.error };
@@ -1161,8 +1275,11 @@
     shuffleHand,
     reorderHand,
     drawCard,
+    bumpControllerEpoch,
+    applyAction,
     verifyConservation,
     getVisibleState,
+    sanitizeStateForPlayer,
     serializeRecord,
     parseRecord,
     loadPuzzle,

@@ -93,3 +93,21 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs old-maid --sync --queue
   - `test-e2e-edge.mjs`：桌機 1280×800 / 手機 390×844 / `?room=` 進房 / 同機悔棋不死鎖 / 雙分頁 P2P / `file://` offline 全過，0 console/page errors
   - `test-mutation.mjs`：12/12 KILLED (100%)
   - `stability-smoke old-maid`：5/5 gates PASS
+
+## 七點式靜態審查與千局無頭壓測紀錄（2026-12-26）
+- **新增工具**：`tools/state-test.mjs`（匯入 `webapp-kit/tools/shared-invariants.mjs`，涵蓋 10% 重複 `reqId` 冪等、10% 舊 `seq` 亂序丟棄、5% `controllerEpoch` 切換、每 5 步 JSON 序列化往返與資訊隔離、單一真相無突變、牌張與零和計分守恆、每 100 局記憶體穩定及獨立邊界斷言）。
+- **最小局部 Diff 修復（6 組）**：
+  1. 資訊隔離側通道：`old-maid-core.js` 新增統一 `sanitizeStateForPlayer(state, viewerSeat)`（局中遮罩他家與觀戰端之 `moveLog` `shuffle`/`sort` `perm` 與暗抽 `card`、強制歸零 `seed`/`rngState`、清除 `processedReqIds` 與他家 `knownSlots`/`knownHeld`）；`p2p-net.js` `filterForSpectator` 內建不依賴 `root.MentalPoker` 之黑名單並同步清除 `knownSlots`/`knownHeld`/`processedReqIds`/`undoStack`/`redoStack`/`proofBundle`/`lastAction.card`。
+  2. 冪等／亂序／控制權版本：`old-maid-core.js` 補齊 `seq`、`controllerEpoch`、`processedReqIds`（上限 128 筆）、`bumpControllerEpoch()` 與 `applyAction()`（於 `phase !== 'playing'` 之前檢查 `reqId`、`seq`、`controllerEpoch`）；`buildInitialState` 終局統一設 `turn = -1`。
+  3. 數值與型別穿透防呆：`shuffleHand`、`reorderHand`、`getVisibleState`、`initialMatchScores` 與 `parseRecord` 全面防範 `NaN`/`Infinity`/`boolean`/`null`/`''`。
+  4. P2P 權限與單調同步：`app.js` 房主 `onMessage` 必先驗證 `Number.isInteger(senderSeat)`（堵死 `undefined === undefined` 穿透）、核對 `roundNo`/`turnNumber`/`reqId` 與 `pendingUndoFrom`/`p2pAwaitingUndoReply`；客端核對 `(roundNo, seq)` 並加送出 pending 鎖；房主 Undo/Redo 保持 `seq`/`controllerEpoch` 單調遞增。
+  5. 集中式清理與逾時保護：`app.js` 集中 `cleanup()`／`clearReconnectTimers()`／`resetRemoteSeatsToAi()`；新局與 `ioImportBtn` 清除舊 AI 與重連計時器並同步 `scoredCurrentRound` 與遮罩；`onPeerLeave` 逾時回呼核對 `state === roundSnapshotRef` 且保護已脫逃座位；`onPeerJoin` 清除舊 AI 計時器並遞增 `controllerEpoch`；`p2p-net.js` `close()` 清理 `heartbeatTimer` 與 `seenMsgIds`。
+  6. 同時脫逃結算顯示：`renderCenterArena`／`renderResultOverlay` 保護 `loserSeat < 0` 不顯示 `Seat 0`。
+- **驗收結果（全部 0 error）**：
+  - `node tools/offline.mjs`：已重建 `offline.html`
+  - `node tools/state-test.mjs`：`PASS: [old-maid] 1000 games, 0 errors`
+  - `node --test tools/verify.mjs`：16/16 PASS
+  - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\old-maid`：`0 error(s), 0 warn(s)`
+  - `test-differential.mjs`：360 games / 10,218 steps PASS；`test-properties.mjs`：10/10 puzzles + 150 games PASS；`test-crypto-p2p.mjs`：PASS；`test-mutation.mjs`：12/12 KILLED
+- **跨專案候選規則**：
+  - `[KNOWN_BUGS_CANDIDATE]` [資訊隔離與 P2P 權限側通道] 脫敏函式若漏濾 `moveLog` 中 `shuffle`/`sort` 的置換陣列 `perm` 會令對手還原暗牌位置；且房主若寫 `senderSeat === msg.seat` 未先驗 `Number.isInteger(senderSeat)`，觀戰者省略 `seat` 會以 `undefined === undefined` 穿透權限 -> 局中須對非本人遮罩 `shuffle`/`sort` 的 `perm`，且房主所有請求入口必先驗 `Number.isInteger(senderSeat)`。

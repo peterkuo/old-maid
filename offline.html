@@ -271,6 +271,7 @@ html[data-felt="linen"] .host-ai-badge { color: #7a4b00; }
   box-shadow: 0 0 0 2px rgba(240, 201, 105, 0.45);
 }
 .seat-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 84px; }
+.self-chip .seat-name { max-width: none; }
 .seat-role { font-size: 0.68rem; color: var(--felt-muted); white-space: nowrap; }
 .seat-count {
   min-width: 22px;
@@ -395,6 +396,7 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.28); }
   font-size: 0.62rem;
   font-weight: 800;
   line-height: 1.2;
+  pointer-events: none;
 }
 .slot-risk-tag {
   position: absolute;
@@ -410,6 +412,7 @@ html[data-felt="linen"] .center-arena { background: rgba(255, 255, 255, 0.28); }
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  pointer-events: none;
 }
 .slot-risk-tag.high { background: #a8271e; }
 .slot-risk-tag.safe { background: #1e6c44; }
@@ -522,6 +525,7 @@ html[data-felt="linen"] .self-status-tag { color: #38574a; }
   width: 100%;
   height: 100%;
   filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+  pointer-events: none;
 }
 
 .hand-actions {
@@ -845,6 +849,27 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: var(--accent)
   color: var(--muted);
 }
 .status-pill.on { background: #d8ebe0; color: #1f4d35; }
+.status-pill-btn {
+  border: 1px solid var(--line);
+  cursor: pointer;
+  font-weight: 700;
+  min-height: 30px;
+  padding: 2px 10px;
+  transition: background-color 0.14s, border-color 0.14s, color 0.14s;
+}
+.status-pill-btn:hover:not(:disabled) {
+  background: var(--surface);
+  border-color: var(--accent);
+}
+.status-pill-btn.on {
+  background: #d8ebe0;
+  color: #1f4d35;
+  border-color: #88bda0;
+}
+.status-pill-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 6px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -893,6 +918,7 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: var(--accent)
   z-index: 20;
 }
 .result-card {
+  position: relative;
   width: min(520px, 100%);
   max-height: 92%;
   overflow-y: auto;
@@ -905,7 +931,17 @@ html[data-felt="linen"] .table-felt .act-btn.primary { background: var(--accent)
   flex-direction: column;
   gap: 10px;
 }
-.result-title { margin: 0; font-size: 1.15rem; }
+.result-close-btn {
+  position: absolute;
+  top: 8px;
+  inset-inline-end: 8px;
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  font-size: 1.05rem;
+}
+.result-title { margin: 0; font-size: 1.15rem; padding-inline-end: 40px; }
 .result-sub { margin: 0; font-size: 0.85rem; color: var(--muted); }
 .result-reveal {
   display: flex;
@@ -1061,6 +1097,61 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
   max-width: calc(100vw - 24px); text-align: center;
 }
 
+/* Desktop >= 960px: Left 100% full-height felt table, topbar tucked cleanly at top of right sidebar */
+@media (min-width: 960px) {
+  .app-shell {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(308px, 344px);
+    grid-template-rows: auto minmax(0, 1fr);
+    column-gap: 8px;
+    padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) 8px 8px;
+  }
+  .workspace { display: contents; }
+  .pane-table { grid-column: 1; grid-row: 1 / 3; min-height: 0; }
+  .topbar {
+    grid-column: 2;
+    grid-row: 1;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 6px;
+    padding: 4px 2px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .brand-row {
+    flex-wrap: wrap;
+    row-gap: 2px;
+  }
+  .top-controls {
+    width: 100%;
+    justify-content: space-between;
+  }
+  .level-select { flex: 0 0 auto; min-width: 72px; }
+  .lang-select { flex: 1 1 auto; min-width: 0; }
+  .pane-side {
+    grid-column: 2;
+    grid-row: 2;
+    padding-top: 8px;
+  }
+  .table-felt { padding: 10px 14px 12px; gap: 8px; }
+  .seat-name { max-width: 160px; }
+  .seat-backs { height: 28px; }
+  .pcard-mini-back { width: 18px; height: 26px; margin-left: -10px; }
+  .center-arena { min-height: 180px; padding: 12px 14px; gap: 10px; }
+  .target-fan { gap: 4px; min-height: 126px; }
+  .draw-slot-btn {
+    width: clamp(68px, 6vw, 90px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+  }
+  .player-hand { min-height: 128px; padding: 12px 6px 4px; }
+  .hand-card-wrap {
+    width: clamp(74px, 6.2vw, 96px);
+    height: auto;
+    aspect-ratio: 70 / 100;
+    margin-left: clamp(-26px, -1.8vw, -16px);
+  }
+}
+
 /* Mobile <= 959px */
 @media (max-width: 959px) {
   .topbar { flex-wrap: wrap; padding: 4px 8px 6px; gap: 5px; }
@@ -1108,7 +1199,9 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
   .opponents-row { gap: 4px; }
   .seat { padding: 3px 2px; }
   .seat-chip { padding: 2px 5px; gap: 3px; font-size: 0.68rem; flex-wrap: wrap; justify-content: center; }
-  .seat-name { max-width: 56px; }
+  .seat-name { max-width: 68px; }
+  .self-chip .seat-name { max-width: none; }
+  .status-pill-btn { min-height: 40px; padding: 2px 12px; }
   .seat-backs { height: 14px; }
   .pcard-mini-back { width: 9px; height: 13px; margin-left: -6px; }
 
@@ -1238,7 +1331,7 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
           <div class="self-zone">
             <div id="seat0" class="self-meta">
               <div class="seat-chip self-chip">
-                <span class="seat-name" id="seat0Name">You</span>
+                <span class="seat-name" id="seat0Name">South (You)</span>
                 <span class="seat-role" id="seat0Role">Human</span>
                 <span class="seat-count" id="seat0Count">0</span>
                 <span class="seat-score" id="seat0Score" dir="ltr">0</span>
@@ -1260,6 +1353,7 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
           <!-- End-of-Round Showdown Overlay inside table -->
           <div id="roundResult" class="round-result" hidden>
             <div class="result-card">
+              <button id="resultCloseBtn" type="button" class="icon-btn result-close-btn" aria-label="Close">×</button>
               <h2 id="resultHeadline" class="result-title">Round Complete</h2>
               <p id="resultSub" class="result-sub"></p>
               <div id="resultReveal" class="result-reveal"></div>
@@ -1357,7 +1451,7 @@ body.curtain-active #trackerCurtainNotice { display: block !important; }
         <section class="side-card panel-eval" aria-label="Evaluation">
           <div class="card-head">
             <h2 data-text="evalTitle">◎ Evaluation</h2>
-            <span id="evalStatusTag" class="status-pill">Off</span>
+            <button id="evalStatusTag" type="button" class="status-pill status-pill-btn" aria-pressed="false" data-text="evalOff">Off</button>
           </div>
           <div id="evalBody" class="eval-body">
             <p class="eval-empty" data-text="evalPrompt">Enable “◎ Eval” to see Bayesian joker risk per slot, pairing chance, and counter-shuffle advice.</p>
@@ -1720,10 +1814,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
+    "southYou": "South (You)",
     "westSeat": "West",
     "northSeat": "North",
     "eastSeat": "East",
     "seatLabel": "Seat {n}",
+    "seatYou": "Seat {n} (You)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -1981,10 +2077,12 @@ const messages = {
     "recentPairsTitle": "已棄對子",
     "noPairsYet": "尚未棄出對子",
     "you": "你",
+    "southYou": "南家（你）",
     "westSeat": "西家",
     "northSeat": "北家",
     "eastSeat": "東家",
     "seatLabel": "座位 {n}",
+    "seatYou": "座位 {n}（你）",
     "human": "真人",
     "ai": "AI",
     "escapedBadge": "安全脫身",
@@ -2242,10 +2340,12 @@ const messages = {
     "recentPairsTitle": "已弃对子",
     "noPairsYet": "尚未弃出对子",
     "you": "你",
+    "southYou": "南家（你）",
     "westSeat": "西家",
     "northSeat": "北家",
     "eastSeat": "东家",
     "seatLabel": "座位 {n}",
+    "seatYou": "座位 {n}（你）",
     "human": "真人",
     "ai": "AI",
     "escapedBadge": "安全脱身",
@@ -2503,10 +2603,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "南家（あなた）",
+    "westSeat": "西家",
+    "northSeat": "北家",
+    "eastSeat": "東家",
+    "seatLabel": "席 {n}",
+    "seatYou": "席 {n}（あなた）",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -2764,10 +2866,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "남 (나)",
+    "westSeat": "서",
+    "northSeat": "북",
+    "eastSeat": "동",
+    "seatLabel": "좌석 {n}",
+    "seatYou": "좌석 {n} (나)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -3025,10 +3129,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Sur (Tú)",
+    "westSeat": "Oeste",
+    "northSeat": "Norte",
+    "eastSeat": "Este",
+    "seatLabel": "Asiento {n}",
+    "seatYou": "Asiento {n} (Tú)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -3286,10 +3392,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Sul (Você)",
+    "westSeat": "Oeste",
+    "northSeat": "Norte",
+    "eastSeat": "Leste",
+    "seatLabel": "Assento {n}",
+    "seatYou": "Assento {n} (Você)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -3547,10 +3655,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Sud (Vous)",
+    "westSeat": "Ouest",
+    "northSeat": "Nord",
+    "eastSeat": "Est",
+    "seatLabel": "Siège {n}",
+    "seatYou": "Siège {n} (Vous)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -3808,10 +3918,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
+    "southYou": "Süd (Du)",
     "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "northSeat": "Nord",
+    "eastSeat": "Ost",
+    "seatLabel": "Platz {n}",
+    "seatYou": "Platz {n} (Du)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -4069,10 +4181,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Sud (Tu)",
+    "westSeat": "Ovest",
+    "northSeat": "Nord",
+    "eastSeat": "Est",
+    "seatLabel": "Posto {n}",
+    "seatYou": "Posto {n} (Tu)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -4330,10 +4444,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Юг (Вы)",
+    "westSeat": "Запад",
+    "northSeat": "Север",
+    "eastSeat": "Восток",
+    "seatLabel": "Место {n}",
+    "seatYou": "Место {n} (Вы)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -4591,10 +4707,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Güney (Siz)",
+    "westSeat": "Batı",
+    "northSeat": "Kuzey",
+    "eastSeat": "Doğu",
+    "seatLabel": "Koltuk {n}",
+    "seatYou": "Koltuk {n} (Siz)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -4852,10 +4970,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "الجنوب (أنت)",
+    "westSeat": "الغرب",
+    "northSeat": "الشمال",
+    "eastSeat": "الشرق",
+    "seatLabel": "المقعد {n}",
+    "seatYou": "المقعد {n} (أنت)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -5113,10 +5233,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "दक्षिण (आप)",
+    "westSeat": "पश्चिम",
+    "northSeat": "उत्तर",
+    "eastSeat": "पूर्व",
+    "seatLabel": "सीट {n}",
+    "seatYou": "सीट {n} (आप)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -5374,10 +5496,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "দক্ষিণ (আপনি)",
+    "westSeat": "পশ্চিম",
+    "northSeat": "উত্তর",
+    "eastSeat": "পূর্ব",
+    "seatLabel": "আসন {n}",
+    "seatYou": "আসন {n} (আপনি)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -5635,10 +5759,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Selatan (Anda)",
+    "westSeat": "Barat",
+    "northSeat": "Utara",
+    "eastSeat": "Timur",
+    "seatLabel": "Kursi {n}",
+    "seatYou": "Kursi {n} (Anda)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -5896,10 +6022,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "Nam (Bạn)",
+    "westSeat": "Tây",
+    "northSeat": "Bắc",
+    "eastSeat": "Đông",
+    "seatLabel": "Ghế {n}",
+    "seatYou": "Ghế {n} (Bạn)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -6157,10 +6285,12 @@ const messages = {
     "recentPairsTitle": "Discarded Pairs",
     "noPairsYet": "No pairs discarded yet",
     "you": "You",
-    "westSeat": "West",
-    "northSeat": "North",
-    "eastSeat": "East",
-    "seatLabel": "Seat {n}",
+    "southYou": "ใต้ (คุณ)",
+    "westSeat": "ตะวันตก",
+    "northSeat": "เหนือ",
+    "eastSeat": "ตะวันออก",
+    "seatLabel": "ที่นั่ง {n}",
+    "seatYou": "ที่นั่ง {n} (คุณ)",
     "human": "Human",
     "ai": "AI",
     "escapedBadge": "Safe!",
@@ -9432,6 +9562,7 @@ if (typeof module !== 'undefined' && module.exports) {
   let aiTimer = null;
   let toastTimer = null;
   let replayMode = false;
+  let resultDismissed = false;
   let pendingUndoFrom = null;
 
   // P2P runtime
@@ -9502,11 +9633,12 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function seatDisplayName(seat) {
     if (appMode === 'solo' || appMode === 'puzzle') {
-      if (seat === 0) return t('you');
+      if (seat === 0) return t('southYou');
       if (state.playerCount === 2) return t('northSeat');
       if (state.playerCount === 3) return seat === 1 ? t('westSeat') : t('eastSeat');
-      return [t('you'), t('westSeat'), t('northSeat'), t('eastSeat')][seat] || t('seatLabel', { n: seat + 1 });
+      return [t('southYou'), t('westSeat'), t('northSeat'), t('eastSeat')][seat] || t('seatLabel', { n: seat + 1 });
     }
+    if (appMode === 'p2p' && seat === p2pMySeat) return t('seatYou', { n: seat + 1 });
     return t('seatLabel', { n: seat + 1 });
   }
 
@@ -9563,6 +9695,7 @@ if (typeof module !== 'undefined' && module.exports) {
     if (verEl && typeof RELEASE === 'string') {
       verEl.textContent = RELEASE + ' by TaiOne';
     }
+    $('resultCloseBtn')?.setAttribute('aria-label', t('close'));
     const fb = $('feedbackLink');
     if (fb && typeof RELEASE === 'string') {
       fb.setAttribute('href',
@@ -9723,6 +9856,7 @@ if (typeof module !== 'undefined' && module.exports) {
     clearPendingActionLock();
     p2pHostSeenReqIds.clear();
     replayMode = false;
+    resultDismissed = false;
     scoredCurrentRound = false;
     p2pCryptoVerified = null;
     highlightedHintSlot = -1;
@@ -9843,6 +9977,7 @@ if (typeof module !== 'undefined' && module.exports) {
     p2pRoundNo += 1;
     p2pStateSeq = 0;
     replayMode = false;
+    resultDismissed = false;
     scoredCurrentRound = false;
     state = Core.buildInitialState(prefs.rules, {
       seed: Date.now() | 0,
@@ -9986,6 +10121,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
 
     if (state.phase === 'finished') {
+      resultDismissed = false;
       recordScoreIfFinished();
       if (appMode === 'p2p' && p2pIsHost && p2pMpSession) {
         const vr = MP.verifyProofBundle(p2pMpSession.buildProofBundle());
@@ -10099,6 +10235,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     highlightedHintSlot = -1;
     replayMode = false;
+    resultDismissed = false;
     syncLocalViewerAfterHistoryMove();
     if (appMode === 'p2p' && p2pIsHost) broadcastP2PState();
     renderAll();
@@ -10166,6 +10303,7 @@ if (typeof module !== 'undefined' && module.exports) {
     }
     highlightedHintSlot = -1;
     if (state.phase === 'playing') replayMode = false;
+    resultDismissed = false;
     syncLocalViewerAfterHistoryMove();
     if (appMode === 'p2p' && p2pIsHost) broadcastP2PState();
     renderAll();
@@ -10632,25 +10770,30 @@ if (typeof module !== 'undefined' && module.exports) {
     body.replaceChildren();
     const allowed = canUseEvalForViewer();
     if (!allowed) {
+      pill.disabled = true;
+      pill.setAttribute('aria-pressed', 'false');
       pill.textContent = t('evalLocked');
-      pill.className = 'status-pill';
+      pill.className = 'status-pill status-pill-btn';
       const p = document.createElement('p');
       p.className = 'eval-empty';
       p.textContent = t('evalLocked');
       body.append(p);
       return;
     }
+    pill.disabled = false;
     if (!prefs.evalOn) {
+      pill.setAttribute('aria-pressed', 'false');
       pill.textContent = t('evalOff');
-      pill.className = 'status-pill';
+      pill.className = 'status-pill status-pill-btn';
       const p = document.createElement('p');
       p.className = 'eval-empty';
       p.textContent = t('evalPrompt');
       body.append(p);
       return;
     }
+    pill.setAttribute('aria-pressed', 'true');
     pill.textContent = t('evalOn');
-    pill.className = 'status-pill on';
+    pill.className = 'status-pill status-pill-btn on';
     if (state.phase !== 'playing') {
       const p = document.createElement('p');
       p.className = 'eval-empty';
@@ -10713,7 +10856,7 @@ if (typeof module !== 'undefined' && module.exports) {
 
   function renderResultOverlay() {
     const ov = $('roundResult');
-    if (!state || state.phase !== 'finished' || replayMode) {
+    if (!state || state.phase !== 'finished' || replayMode || resultDismissed) {
       ov.hidden = true;
       return;
     }
@@ -11243,21 +11386,27 @@ if (typeof module !== 'undefined' && module.exports) {
 
     for (const id of ['undoBtn', 'mUndoBtn']) $(id).onclick = handleUndoClick;
     $('redoBtn').onclick = handleRedoClick;
-    for (const id of ['evalToggleBtn', 'mEvalBtn']) {
-      $(id).onclick = () => {
-        if (!canUseEvalForViewer()) {
-          showToast(t('evalLocked'));
-          return;
-        }
-        prefs.evalOn = !prefs.evalOn;
-        saveJson(STORAGE_PREFS, prefs);
-        if (prefs.evalOn) {
-          switchSideTab('eval');
-          if (window.innerWidth <= 959) switchTab('eval');
-        }
-        renderAll();
-      };
+    function toggleEval(keepView) {
+      if (!canUseEvalForViewer()) {
+        showToast(t('evalLocked'));
+        return;
+      }
+      prefs.evalOn = !prefs.evalOn;
+      saveJson(STORAGE_PREFS, prefs);
+      if (prefs.evalOn && !keepView) {
+        switchSideTab('eval');
+        if (window.innerWidth <= 959) switchTab('eval');
+      }
+      renderAll();
     }
+    for (const id of ['evalToggleBtn', 'mEvalBtn']) {
+      $(id).onclick = () => toggleEval(false);
+    }
+    $('evalStatusTag').onclick = () => toggleEval(true);
+    $('resultCloseBtn').onclick = () => {
+      resultDismissed = true;
+      renderResultOverlay();
+    };
     for (const id of ['newRoundBtn', 'mNewBtn']) {
       $(id).onclick = () => requestNewRound(false);
     }
@@ -11439,6 +11588,7 @@ if (typeof module !== 'undefined' && module.exports) {
       activeViewerSeat = 0;
       scoredCurrentRound = state.phase === 'finished';
       replayMode = state.phase === 'finished';
+      resultDismissed = false;
       $('ioStatus').textContent = t('recordLoaded');
       $('ioDialog').close();
       renderAll();

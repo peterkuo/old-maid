@@ -122,6 +122,7 @@
   let aiTimer = null;
   let toastTimer = null;
   let replayMode = false;
+  let resultDismissed = false;
   let pendingUndoFrom = null;
 
   // P2P runtime
@@ -192,11 +193,12 @@
 
   function seatDisplayName(seat) {
     if (appMode === 'solo' || appMode === 'puzzle') {
-      if (seat === 0) return t('you');
+      if (seat === 0) return t('southYou');
       if (state.playerCount === 2) return t('northSeat');
       if (state.playerCount === 3) return seat === 1 ? t('westSeat') : t('eastSeat');
-      return [t('you'), t('westSeat'), t('northSeat'), t('eastSeat')][seat] || t('seatLabel', { n: seat + 1 });
+      return [t('southYou'), t('westSeat'), t('northSeat'), t('eastSeat')][seat] || t('seatLabel', { n: seat + 1 });
     }
+    if (appMode === 'p2p' && seat === p2pMySeat) return t('seatYou', { n: seat + 1 });
     return t('seatLabel', { n: seat + 1 });
   }
 
@@ -253,6 +255,7 @@
     if (verEl && typeof RELEASE === 'string') {
       verEl.textContent = RELEASE + ' by TaiOne';
     }
+    $('resultCloseBtn')?.setAttribute('aria-label', t('close'));
     const fb = $('feedbackLink');
     if (fb && typeof RELEASE === 'string') {
       fb.setAttribute('href',
@@ -413,6 +416,7 @@
     clearPendingActionLock();
     p2pHostSeenReqIds.clear();
     replayMode = false;
+    resultDismissed = false;
     scoredCurrentRound = false;
     p2pCryptoVerified = null;
     highlightedHintSlot = -1;
@@ -533,6 +537,7 @@
     p2pRoundNo += 1;
     p2pStateSeq = 0;
     replayMode = false;
+    resultDismissed = false;
     scoredCurrentRound = false;
     state = Core.buildInitialState(prefs.rules, {
       seed: Date.now() | 0,
@@ -676,6 +681,7 @@
     }
 
     if (state.phase === 'finished') {
+      resultDismissed = false;
       recordScoreIfFinished();
       if (appMode === 'p2p' && p2pIsHost && p2pMpSession) {
         const vr = MP.verifyProofBundle(p2pMpSession.buildProofBundle());
@@ -789,6 +795,7 @@
     }
     highlightedHintSlot = -1;
     replayMode = false;
+    resultDismissed = false;
     syncLocalViewerAfterHistoryMove();
     if (appMode === 'p2p' && p2pIsHost) broadcastP2PState();
     renderAll();
@@ -856,6 +863,7 @@
     }
     highlightedHintSlot = -1;
     if (state.phase === 'playing') replayMode = false;
+    resultDismissed = false;
     syncLocalViewerAfterHistoryMove();
     if (appMode === 'p2p' && p2pIsHost) broadcastP2PState();
     renderAll();
@@ -1322,25 +1330,30 @@
     body.replaceChildren();
     const allowed = canUseEvalForViewer();
     if (!allowed) {
+      pill.disabled = true;
+      pill.setAttribute('aria-pressed', 'false');
       pill.textContent = t('evalLocked');
-      pill.className = 'status-pill';
+      pill.className = 'status-pill status-pill-btn';
       const p = document.createElement('p');
       p.className = 'eval-empty';
       p.textContent = t('evalLocked');
       body.append(p);
       return;
     }
+    pill.disabled = false;
     if (!prefs.evalOn) {
+      pill.setAttribute('aria-pressed', 'false');
       pill.textContent = t('evalOff');
-      pill.className = 'status-pill';
+      pill.className = 'status-pill status-pill-btn';
       const p = document.createElement('p');
       p.className = 'eval-empty';
       p.textContent = t('evalPrompt');
       body.append(p);
       return;
     }
+    pill.setAttribute('aria-pressed', 'true');
     pill.textContent = t('evalOn');
-    pill.className = 'status-pill on';
+    pill.className = 'status-pill status-pill-btn on';
     if (state.phase !== 'playing') {
       const p = document.createElement('p');
       p.className = 'eval-empty';
@@ -1403,7 +1416,7 @@
 
   function renderResultOverlay() {
     const ov = $('roundResult');
-    if (!state || state.phase !== 'finished' || replayMode) {
+    if (!state || state.phase !== 'finished' || replayMode || resultDismissed) {
       ov.hidden = true;
       return;
     }
@@ -1933,21 +1946,27 @@
 
     for (const id of ['undoBtn', 'mUndoBtn']) $(id).onclick = handleUndoClick;
     $('redoBtn').onclick = handleRedoClick;
-    for (const id of ['evalToggleBtn', 'mEvalBtn']) {
-      $(id).onclick = () => {
-        if (!canUseEvalForViewer()) {
-          showToast(t('evalLocked'));
-          return;
-        }
-        prefs.evalOn = !prefs.evalOn;
-        saveJson(STORAGE_PREFS, prefs);
-        if (prefs.evalOn) {
-          switchSideTab('eval');
-          if (window.innerWidth <= 959) switchTab('eval');
-        }
-        renderAll();
-      };
+    function toggleEval(keepView) {
+      if (!canUseEvalForViewer()) {
+        showToast(t('evalLocked'));
+        return;
+      }
+      prefs.evalOn = !prefs.evalOn;
+      saveJson(STORAGE_PREFS, prefs);
+      if (prefs.evalOn && !keepView) {
+        switchSideTab('eval');
+        if (window.innerWidth <= 959) switchTab('eval');
+      }
+      renderAll();
     }
+    for (const id of ['evalToggleBtn', 'mEvalBtn']) {
+      $(id).onclick = () => toggleEval(false);
+    }
+    $('evalStatusTag').onclick = () => toggleEval(true);
+    $('resultCloseBtn').onclick = () => {
+      resultDismissed = true;
+      renderResultOverlay();
+    };
     for (const id of ['newRoundBtn', 'mNewBtn']) {
       $(id).onclick = () => requestNewRound(false);
     }
@@ -2129,6 +2148,7 @@
       activeViewerSeat = 0;
       scoredCurrentRound = state.phase === 'finished';
       replayMode = state.phase === 'finished';
+      resultDismissed = false;
       $('ioStatus').textContent = t('recordLoaded');
       $('ioDialog').close();
       renderAll();

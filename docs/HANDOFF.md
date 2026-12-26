@@ -111,3 +111,16 @@ node C:\projects\webApp\webapp-kit\tools\publish-app.mjs old-maid --sync --queue
   - `test-differential.mjs`：360 games / 10,218 steps PASS；`test-properties.mjs`：10/10 puzzles + 150 games PASS；`test-crypto-p2p.mjs`：PASS；`test-mutation.mjs`：12/12 KILLED
 - **跨專案候選規則**：
   - `[KNOWN_BUGS_CANDIDATE]` [資訊隔離與 P2P 權限側通道] 脫敏函式若漏濾 `moveLog` 中 `shuffle`/`sort` 的置換陣列 `perm` 會令對手還原暗牌位置；且房主若寫 `senderSeat === msg.seat` 未先驗 `Number.isInteger(senderSeat)`，觀戰者省略 `seat` 會以 `undefined === undefined` 穿透權限 -> 局中須對非本人遮罩 `shuffle`/`sort` 的 `perm`，且房主所有請求入口必先驗 `Number.isInteger(senderSeat)`。
+
+## UI / Layout 規範對齊紀錄（`POKER-GAME-SPEC.md`，2026-12-27）
+- **版號維持 `v002`**（對齊前次 `e190453` 修繕慣例，不另增歷史封存檔），已重建 `offline.html`。
+- **5 項新規範逐項落實**：
+  1. **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：`style.css` 新增 `@media (min-width: 960px)` CSS Grid ＋ `.workspace { display: contents }`，將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側牌桌從頂到底 100% 滿屏，並將桌面牌面自適應放大（抽牌槽 `clamp(68px, 6vw, 90px)`、手牌 `clamp(74px, 6.2vw, 96px)`、`.seat-backs` 放大至 `28px`）；手機 `<= 959px` 維持精簡頂列＋4 輕分頁＋0px 水平溢出。
+  2. **18 語系一致標示玩家方位／家別**：`locales.js` 補齊 `southYou`（`南家（你）` / `South (You)` 等）與 `seatYou`（`座位 {n}（你）` / `Seat {n} (You)` 等），並完整本地化 `westSeat`/`northSeat`/`eastSeat`/`seatLabel`；`app.js` `seatDisplayName()` 同步套用至牌桌座位、計分板、對局紀錄與結算明細，`.self-chip .seat-name` 取消截字上限避免手機截斷。
+  3. **指標事件隔離（Pointer-Events Isolation）與座標 Hit-Test**：`.pcard-svg`、`.slot-hot-tag`、`.slot-risk-tag` 加上 `pointer-events: none`（本店無疊牌空槽）；`tools/test-e2e-edge.mjs` 加入 `document.elementFromPoint` 命中檢查（抽牌按鈕中段與下半部）。
+  4. **消滅偽按鈕與結算彈窗 × 關閉鍵**：評估面板右上角 `#evalStatusTag` 由 `<span>` 改為真正可點擊切換的 `<button>`（共用 `toggleEval()`、同步 `aria-pressed` 與鎖定停用狀態）；`#roundResult` 新增低調 `#resultCloseBtn`（`×`，支援 RTL `inset-inline-end` 與 18 語系 `aria-label`），關閉後保留終局盤面供檢視、悔棋或復盤。
+  5. **驗證全綠**：
+     - `node tools/offline.mjs`：已重建 `offline.html`
+     - `node --test tools/verify.mjs`：16/16 PASS
+     - `node C:\projects\webApp\webapp-kit\tools\stability-lint.mjs C:\projects\webApp\old-maid`：`0 error(s), 0 warn(s)`
+     - `node tools/test-e2e-edge.mjs`：PASS（桌機 `1280×800` 左側頂部對齊且 0px 溢出／牌面放大、手機 `390×844` 4 分頁 0px 溢出、18 語系方位標籤與 `de`/`ar` RTL、抽牌 `elementFromPoint`、`#evalStatusTag` 點擊切換、`#resultCloseBtn` × 關閉、`file://` offline、雙分頁 P2P SRA、0 console/page error）

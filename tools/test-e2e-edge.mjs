@@ -7,7 +7,31 @@ import { spawn } from 'node:child_process';
 import { mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { pathToFileURL } from 'node:url';
+import { createRequire } from 'node:module';
 import { isAllowedPreviewFile } from './preview.mjs';
+
+const require = createRequire(import.meta.url);
+const Core = require('../old-maid-core.js');
+
+function buildOneDrawLeftRecord() {
+  for (let seed = 1; seed < 200; seed++) {
+    let st = Core.buildInitialState(
+      { playerCount: 2, deckMode: 'joker53', pairMode: 'any', drawDirection: 'prev', allowShuffle: true },
+      { seed, startingSeat: 0 }
+    );
+    let prev = null;
+    for (let step = 0; step < 200 && st.phase === 'playing'; step++) {
+      prev = st;
+      const res = Core.drawCard(st, st.turn, 0);
+      if (!res.ok) break;
+      st = res.state;
+    }
+    if (st.phase === 'finished' && prev && prev.phase === 'playing' && prev.turn === 0) {
+      return Core.serializeRecord(prev, ['South (You)', 'North']);
+    }
+  }
+  throw new Error('Could not find a 1-draw-left record with seat 0 to move');
+}
 
 const EDGE_PATHS = [
   'C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe',
@@ -124,21 +148,64 @@ try {
   const desk = await openTab(url);
   await desk.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(300);
+  await desk.eval(`document.getElementById('language').value = 'en'; document.getElementById('language').dispatchEvent(new Event('change'));`);
+  await wait(120);
 
   const deskOverflow = await desk.eval('document.documentElement.scrollWidth - document.documentElement.clientWidth');
   assert.ok(deskOverflow <= 1, `Desktop horizontal overflow: ${deskOverflow}px`);
 
-  // Confirm initial target fan cards rendered & hand cards rendered
-  const initCheck = await desk.eval(`({
-    title: document.getElementById('appTitle')?.textContent,
-    targetCount: document.querySelectorAll('#targetFan .draw-slot-btn').length,
-    handCount: document.querySelectorAll('#playerHand .hand-card-wrap').length,
-    ver: document.getElementById('version')?.textContent,
-    feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href'),
-    moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href')
-  })`);
+  // Desktop >= 960px full-height left table layout check (topbar tucked into right sidebar)
+  const layoutCheck = await desk.eval(`(() => {
+    const pt = document.querySelector('.pane-table').getBoundingClientRect();
+    const tb = document.querySelector('.topbar').getBoundingClientRect();
+    const ps = document.getElementById('paneSide').getBoundingClientRect();
+    const tf = document.querySelector('.table-felt');
+    const ds = document.querySelector('#targetFan .draw-slot-btn')?.getBoundingClientRect();
+    const hc = document.querySelector('#playerHand .hand-card-wrap')?.getBoundingClientRect();
+    return {
+      ptTop: pt.top, ptBottom: pt.bottom, ptHeight: pt.height, ptRight: pt.right, ptWidth: pt.width,
+      tbTop: tb.top, tbLeft: tb.left, tbWidth: tb.width,
+      psTop: ps.top, psLeft: ps.left,
+      feltClip: tf.scrollHeight - tf.clientHeight,
+      drawW: ds?.width || 0,
+      handW: hc?.width || 0
+    };
+  })()`);
+  assert.ok(Math.abs(layoutCheck.ptTop - layoutCheck.tbTop) <= 2, `Desktop left table top (${layoutCheck.ptTop}) must align with topbar (${layoutCheck.tbTop})`);
+  assert.ok(layoutCheck.ptTop <= 24, `Desktop left table should start near viewport top, got ${layoutCheck.ptTop}`);
+  assert.ok(layoutCheck.ptHeight >= 750, `Desktop left table should fill full viewport height, got ${layoutCheck.ptHeight}`);
+  assert.ok(layoutCheck.ptRight <= layoutCheck.tbLeft + 1, `Desktop left table must not overlap right topbar (${layoutCheck.ptRight} vs ${layoutCheck.tbLeft})`);
+  assert.ok(layoutCheck.tbWidth >= 300 && layoutCheck.tbWidth <= 350, `Desktop right sidebar width out of range: ${layoutCheck.tbWidth}`);
+  assert.ok(layoutCheck.feltClip <= 2, `Desktop table-felt clips vertically by ${layoutCheck.feltClip}px`);
+  assert.ok(layoutCheck.drawW >= 68, `Desktop draw slot card should scale up (>=68px), got ${layoutCheck.drawW}`);
+  assert.ok(layoutCheck.handW >= 74, `Desktop hand card should scale up (>=74px), got ${layoutCheck.handW}`);
+
+  // Confirm initial target fan cards rendered, compass labels, hit-testing & hand cards rendered
+  const initCheck = await desk.eval(`(() => {
+    const firstSlot = document.querySelector('#targetFan .draw-slot-btn:not(:disabled)');
+    const r = firstSlot?.getBoundingClientRect();
+    const hitMid = r ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.5) : null;
+    const hitLow = r ? document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.82) : null;
+    return {
+      title: document.getElementById('appTitle')?.textContent,
+      targetCount: document.querySelectorAll('#targetFan .draw-slot-btn').length,
+      handCount: document.querySelectorAll('#playerHand .hand-card-wrap').length,
+      seat0Name: document.getElementById('seat0Name')?.textContent,
+      scoreboardText: document.getElementById('scoreboardGrid')?.textContent || '',
+      hitMidOk: hitMid === firstSlot,
+      hitLowOk: hitLow === firstSlot,
+      ver: document.getElementById('version')?.textContent,
+      feedbackHref: document.getElementById('feedbackLink')?.getAttribute('href'),
+      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href')
+    };
+  })()`);
   assert.ok(initCheck.targetCount >= 1, 'Target fan must have drawable face-down cards');
   assert.ok(initCheck.handCount >= 1, 'Player hand must have SVG cards');
+  assert.equal(initCheck.seat0Name, 'South (You)', 'EN seat 0 must clearly label compass + (You)');
+  assert.ok(initCheck.scoreboardText.includes('South (You)'), 'EN scoreboard must show South (You)');
+  assert.ok(initCheck.scoreboardText.includes('West') && initCheck.scoreboardText.includes('North') && initCheck.scoreboardText.includes('East'), 'EN scoreboard must show compass labels');
+  assert.equal(initCheck.hitMidOk, true, 'elementFromPoint mid of draw-slot-btn must hit button itself');
+  assert.equal(initCheck.hitLowOk, true, 'elementFromPoint lower half of draw-slot-btn must hit button itself');
   assert.ok(initCheck.ver.includes('by TaiOne'), 'R042署名必顯示');
   assert.ok(initCheck.feedbackHref?.startsWith('https://peterkuo.github.io/webApps/feedback/?app=old-maid'), 'Feedback link missing');
   assert.equal(initCheck.moreAppsHref, 'https://peterkuo.github.io/webApps/');
@@ -149,11 +216,34 @@ try {
   const evalCheck = await desk.eval(`({
     sideTab: document.getElementById('paneSide').dataset.sideTab,
     slotRows: document.querySelectorAll('#evalBody .eval-slot-item').length,
-    riskBadges: document.querySelectorAll('#targetFan .slot-risk-tag').length
+    riskBadges: document.querySelectorAll('#targetFan .slot-risk-tag').length,
+    pillTag: document.getElementById('evalStatusTag').tagName,
+    pillPressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    pillText: document.getElementById('evalStatusTag').textContent
   })`);
   assert.equal(evalCheck.sideTab, 'eval', 'Eval toggle should switch desktop side tab to eval');
   assert.equal(evalCheck.slotRows, initCheck.targetCount, 'Eval panel must show every target slot');
   assert.equal(evalCheck.riskBadges, initCheck.targetCount, 'Target fan must render risk badges when Eval is on');
+  assert.equal(evalCheck.pillTag, 'BUTTON', '#evalStatusTag must be a real clickable <button>');
+  assert.equal(evalCheck.pillPressed, 'true', '#evalStatusTag aria-pressed should be true when Eval is on');
+  assert.equal(evalCheck.pillText, 'On', '#evalStatusTag should read On');
+
+  // Click #evalStatusTag directly to toggle OFF, then back ON
+  await desk.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(80);
+  const evalOffCheck = await desk.eval(`({
+    pressed: document.getElementById('evalStatusTag').getAttribute('aria-pressed'),
+    btnPressed: document.getElementById('evalToggleBtn').getAttribute('aria-pressed'),
+    text: document.getElementById('evalStatusTag').textContent,
+    slotRows: document.querySelectorAll('#evalBody .eval-slot-item').length
+  })`);
+  assert.equal(evalOffCheck.pressed, 'false', 'Clicking #evalStatusTag must turn Eval off');
+  assert.equal(evalOffCheck.btnPressed, 'false', 'Main eval button must sync off');
+  assert.equal(evalOffCheck.text, 'Off');
+  assert.equal(evalOffCheck.slotRows, 0);
+  await desk.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(80);
+  assert.equal(await desk.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true', 'Clicking #evalStatusTag again must turn Eval back on');
 
   // Button Liveness: shuffleBtn, sortBtn (hintBtn & discardInfoBtn pruned in v002)
   await desk.eval(`document.getElementById('sortBtn').click()`);
@@ -204,10 +294,52 @@ try {
   await desk.eval(`document.getElementById('language').value = 'ar'; document.getElementById('language').dispatchEvent(new Event('change'));`);
   await wait(120);
   assert.equal(await desk.eval(`document.documentElement.dir`), 'rtl', 'Arabic must switch dir=rtl');
-  assert.ok(await desk.eval(`document.documentElement.scrollWidth - document.documentElement.clientWidth <= 1`), 'Arabic RTL desktop overflow');
+  const arCheck = await desk.eval(`(() => {
+    const pt = document.querySelector('.pane-table').getBoundingClientRect();
+    const tb = document.querySelector('.topbar').getBoundingClientRect();
+    return {
+      ov: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      topAligned: Math.abs(pt.top - tb.top) <= 2,
+      noOverlap: tb.right <= pt.left + 1
+    };
+  })()`);
+  assert.ok(arCheck.ov <= 1, 'Arabic RTL desktop overflow');
+  assert.equal(arCheck.topAligned, true, 'Arabic RTL left table/topbar must stay top-aligned');
+  assert.equal(arCheck.noOverlap, true, 'Arabic RTL topbar must stay separated from table');
   await desk.eval(`document.getElementById('language').value = 'zh-TW'; document.getElementById('language').dispatchEvent(new Event('change'));`);
   await wait(120);
   assert.equal(await desk.eval(`document.getElementById('appTitle').textContent`), '抽鬼牌');
+  assert.equal(await desk.eval(`document.getElementById('seat0Name').textContent`), '南家（你）', 'zh-TW seat 0 must label 南家（你）');
+  const zhSb = await desk.eval(`document.getElementById('scoreboardGrid').textContent`);
+  assert.ok(zhSb.includes('南家（你）') && zhSb.includes('西家') && zhSb.includes('北家') && zhSb.includes('東家'), 'zh-TW scoreboard must consistently show all 4 compass labels');
+
+  // Result overlay × close button verification (import 1-draw-left valid record -> draw final card -> close overlay)
+  const oneLeftRec = buildOneDrawLeftRecord();
+  await desk.eval(`
+    document.getElementById('ioBtn').click();
+    document.getElementById('ioTextarea').value = ${JSON.stringify(oneLeftRec)};
+    document.getElementById('ioImportBtn').click();
+  `);
+  await wait(150);
+  await desk.eval(`document.querySelector('#targetFan .draw-slot-btn:not(:disabled)')?.click()`);
+  await wait(150);
+  const resOpen = await desk.eval(`({
+    hidden: document.getElementById('roundResult').hidden,
+    hasClose: !!document.getElementById('resultCloseBtn'),
+    closeAria: document.getElementById('resultCloseBtn')?.getAttribute('aria-label')
+  })`);
+  assert.equal(resOpen.hidden, false, 'Final draw must open #roundResult overlay');
+  assert.equal(resOpen.hasClose, true, '#roundResult must have × close button');
+  await desk.eval(`document.getElementById('resultCloseBtn').click()`);
+  await wait(80);
+  const resClosed = await desk.eval(`({
+    hidden: document.getElementById('roundResult').hidden,
+    undoEnabled: !document.getElementById('undoBtn').disabled,
+    replayVisible: !document.getElementById('replayBar').hidden
+  })`);
+  assert.equal(resClosed.hidden, true, 'Clicking × must dismiss #roundResult overlay');
+  assert.equal(resClosed.undoEnabled, true, 'Undo should remain accessible after dismissing overlay');
+  assert.equal(resClosed.replayVisible, true, 'Replay bar should remain accessible after dismissing overlay');
 
   // 2. Mobile 390x844 full-viewport + 4 bottom tabs + 0px horizontal overflow
   const mob = await openTab(url + '?lang=zh-TW');
@@ -215,6 +347,12 @@ try {
   await wait(300);
   const mobOverflow = await mob.eval('document.documentElement.scrollWidth - document.documentElement.clientWidth');
   assert.ok(mobOverflow <= 1, `Mobile 390x844 overflow: ${mobOverflow}px`);
+  const mobSeat0 = await mob.eval(`({
+    text: document.getElementById('seat0Name').textContent,
+    clip: document.getElementById('seat0Name').scrollWidth - document.getElementById('seat0Name').clientWidth
+  })`);
+  assert.equal(mobSeat0.text, '南家（你）', 'Mobile seat 0 must label 南家（你）');
+  assert.ok(mobSeat0.clip <= 1, 'Mobile seat 0 label must not truncate');
   for (const tabId of ['tabTracker', 'tabRecord', 'tabEval', 'tabTable']) {
     await mob.eval(`document.getElementById('${tabId}').click()`);
     await wait(80);
